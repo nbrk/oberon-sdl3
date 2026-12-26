@@ -1,6 +1,6 @@
 # SDL3 bindings for Oberon-07
 
-Bindings to SDL3, SDL3_image, and SDL3_ttf for OBNC (Oberon-07) on Linux. The project follows the structure of `oberon-sockets`: a low-level layer close to SDL with explicit success flags, and a higher-level layer that reports failures with `ASSERT` and provides deterministic resource cleanup.
+Bindings to SDL3, SDL3_image, and SDL3_ttf for OBNC (Oberon-07) on Linux. The project follows the structure of [oberon-sockets](https://github.com/nbrk/oberon-sockets): a low-level layer close to SDL with explicit success flags, and a higher-level layer that reports failures with `ASSERT` and provides deterministic resource cleanup.
 
 ![SDLDemo screenshot](docs/screenshot.png)
 
