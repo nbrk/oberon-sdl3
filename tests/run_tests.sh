@@ -9,4 +9,5 @@ export SDL_AUDIODRIVER=dummy
 ./tests/bin/EventsTest
 ./tests/bin/ImageTest
 ./tests/bin/TTFTest
+./tests/bin/GLTest
 echo "All tests passed"

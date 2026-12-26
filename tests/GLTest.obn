@@ -1,0 +1,44 @@
+MODULE GLTest;
+
+  IMPORT SDL3, Out;
+
+  VAR ok: BOOLEAN; value: INTEGER; window, context: SDL3.Object;
+      handle: SDL3.Handle; name: ARRAY 16 OF CHAR;
+
+  BEGIN
+    SDL3.Init(SDL3.InitVideo + SDL3.InitEvents, ok); ASSERT(ok);
+
+    SDL3.SetGLAttribute(SDL3.GLAttrContextMajorVersion, 3, ok); ASSERT(ok);
+    SDL3.SetGLAttribute(SDL3.GLAttrContextMinorVersion, 3, ok); ASSERT(ok);
+    SDL3.SetGLAttribute(SDL3.GLAttrContextProfileMask, SDL3.GLProfileCore, ok);
+    ASSERT(ok);
+    SDL3.GetGLAttribute(SDL3.GLAttrContextMajorVersion, value, ok); ASSERT(ok);
+    ASSERT(value = 3);
+    SDL3.GetGLAttribute(SDL3.GLAttrContextProfileMask, value, ok); ASSERT(ok);
+    ASSERT(value = SDL3.GLProfileCore);
+
+    SDL3.ResetGLAttributes;
+    SDL3.GetGLAttribute(SDL3.GLAttrContextMajorVersion, value, ok); ASSERT(ok);
+    ASSERT(value >= 1);
+
+    window := SDL3.NewWindow("plain", 64, 48, SDL3.WindowHidden, ok);
+    ASSERT(ok & (window # NIL));
+    context := SDL3.NewGLContext(window, ok);
+    ASSERT((context = NIL) & ~ok);
+    SDL3.MakeGLCurrent(window, NIL, ok); ASSERT(~ok);
+    SDL3.MakeGLWindowCurrent(NIL, ok); ASSERT(~ok);
+    SDL3.SwapGLWindow(NIL, ok); ASSERT(~ok);
+
+    name := "";
+    handle := SDL3.GetGLProcAddress(name, ok);
+    ASSERT((handle = NIL) & ~ok);
+    SDL3.SetGLSwapInterval(1, ok); ASSERT(~ok);
+    SDL3.GetGLSwapInterval(value, ok); ASSERT(~ok);
+
+    SDL3.DestroyGLContext(NIL);
+    SDL3.DestroyGLContext(window);
+    SDL3.Destroy(window);
+    SDL3.FlushEvents;
+    SDL3.Quit;
+    Out.String("gl ok"); Out.Ln
+  END GLTest.

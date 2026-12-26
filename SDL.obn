@@ -8,6 +8,7 @@ MODULE SDL;
     InitEvents* = SDL3.InitEvents;
 
     WindowFullscreen* = SDL3.WindowFullscreen;
+    WindowOpenGL* = SDL3.WindowOpenGL;
     WindowHidden* = SDL3.WindowHidden;
     WindowBorderless* = SDL3.WindowBorderless;
     WindowResizable* = SDL3.WindowResizable;
@@ -108,6 +109,51 @@ MODULE SDL;
     ObjectTexture* = SDL3.ObjectTexture;
     ObjectSurface* = SDL3.ObjectSurface;
     ObjectFont* = SDL3.ObjectFont;
+    ObjectGLContext* = SDL3.ObjectGLContext;
+
+    GLAttrRedSize* = SDL3.GLAttrRedSize;
+    GLAttrGreenSize* = SDL3.GLAttrGreenSize;
+    GLAttrBlueSize* = SDL3.GLAttrBlueSize;
+    GLAttrAlphaSize* = SDL3.GLAttrAlphaSize;
+    GLAttrBufferSize* = SDL3.GLAttrBufferSize;
+    GLAttrDoubleBuffer* = SDL3.GLAttrDoubleBuffer;
+    GLAttrDepthSize* = SDL3.GLAttrDepthSize;
+    GLAttrStencilSize* = SDL3.GLAttrStencilSize;
+    GLAttrAccumRedSize* = SDL3.GLAttrAccumRedSize;
+    GLAttrAccumGreenSize* = SDL3.GLAttrAccumGreenSize;
+    GLAttrAccumBlueSize* = SDL3.GLAttrAccumBlueSize;
+    GLAttrAccumAlphaSize* = SDL3.GLAttrAccumAlphaSize;
+    GLAttrStereo* = SDL3.GLAttrStereo;
+    GLAttrMultisampleBuffers* = SDL3.GLAttrMultisampleBuffers;
+    GLAttrMultisampleSamples* = SDL3.GLAttrMultisampleSamples;
+    GLAttrAcceleratedVisual* = SDL3.GLAttrAcceleratedVisual;
+    GLAttrRetainedBacking* = SDL3.GLAttrRetainedBacking;
+    GLAttrContextMajorVersion* = SDL3.GLAttrContextMajorVersion;
+    GLAttrContextMinorVersion* = SDL3.GLAttrContextMinorVersion;
+    GLAttrContextFlags* = SDL3.GLAttrContextFlags;
+    GLAttrContextProfileMask* = SDL3.GLAttrContextProfileMask;
+    GLAttrShareWithCurrentContext* = SDL3.GLAttrShareWithCurrentContext;
+    GLAttrFramebufferSRGBCapable* = SDL3.GLAttrFramebufferSRGBCapable;
+    GLAttrContextReleaseBehavior* = SDL3.GLAttrContextReleaseBehavior;
+    GLAttrContextResetNotification* = SDL3.GLAttrContextResetNotification;
+    GLAttrContextNoError* = SDL3.GLAttrContextNoError;
+    GLAttrFloatBuffers* = SDL3.GLAttrFloatBuffers;
+    GLAttrEGLPlatform* = SDL3.GLAttrEGLPlatform;
+
+    GLProfileCore* = SDL3.GLProfileCore;
+    GLProfileCompatibility* = SDL3.GLProfileCompatibility;
+    GLProfileES* = SDL3.GLProfileES;
+
+    GLContextDebugFlag* = SDL3.GLContextDebugFlag;
+    GLContextForwardCompatibleFlag* = SDL3.GLContextForwardCompatibleFlag;
+    GLContextRobustAccessFlag* = SDL3.GLContextRobustAccessFlag;
+    GLContextResetIsolationFlag* = SDL3.GLContextResetIsolationFlag;
+
+    GLContextReleaseBehaviorNone* = SDL3.GLContextReleaseBehaviorNone;
+    GLContextReleaseBehaviorFlush* = SDL3.GLContextReleaseBehaviorFlush;
+
+    GLContextResetNoNotification* = SDL3.GLContextResetNoNotification;
+    GLContextResetLoseContext* = SDL3.GLContextResetLoseContext;
 
   TYPE
     Object* = SDL3.Object;
@@ -711,6 +757,87 @@ MODULE SDL;
     SDL3.SetTextInputArea(window, x, y, w, h, cursor, ok);
     ASSERT(ok)
   END SetTextInputArea;
+
+  PROCEDURE SetGLAttribute*(attr, value: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    SDL3.SetGLAttribute(attr, value, ok);
+    ASSERT(ok)
+  END SetGLAttribute;
+
+  PROCEDURE GetGLAttribute*(attr: INTEGER): INTEGER;
+    VAR ok: BOOLEAN; value: INTEGER;
+  BEGIN
+    SDL3.GetGLAttribute(attr, value, ok);
+    ASSERT(ok);
+    RETURN value
+  END GetGLAttribute;
+
+  PROCEDURE ResetGLAttributes*;
+  BEGIN
+    SDL3.ResetGLAttributes
+  END ResetGLAttributes;
+
+  PROCEDURE NewGLContext*(window: Object): Object;
+    VAR ok: BOOLEAN; context: Object;
+  BEGIN
+    ASSERT(window # NIL);
+    context := SDL3.NewGLContext(window, ok);
+    ASSERT(ok & (context # NIL));
+    RETURN context
+  END NewGLContext;
+
+  PROCEDURE MakeGLCurrent*(window, context: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((window # NIL) & (context # NIL));
+    SDL3.MakeGLCurrent(window, context, ok);
+    ASSERT(ok)
+  END MakeGLCurrent;
+
+  PROCEDURE MakeGLWindowCurrent*(window: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.MakeGLWindowCurrent(window, ok);
+    ASSERT(ok)
+  END MakeGLWindowCurrent;
+
+  PROCEDURE DestroyGLContext*(context: Object);
+  BEGIN
+    SDL3.DestroyGLContext(context)
+  END DestroyGLContext;
+
+  PROCEDURE SetGLSwapInterval*(interval: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    SDL3.SetGLSwapInterval(interval, ok);
+    ASSERT(ok)
+  END SetGLSwapInterval;
+
+  PROCEDURE GetGLSwapInterval*(): INTEGER;
+    VAR ok: BOOLEAN; interval: INTEGER;
+  BEGIN
+    SDL3.GetGLSwapInterval(interval, ok);
+    ASSERT(ok);
+    RETURN interval
+  END GetGLSwapInterval;
+
+  PROCEDURE SwapGLWindow*(window: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.SwapGLWindow(window, ok);
+    ASSERT(ok)
+  END SwapGLWindow;
+
+  PROCEDURE GetGLProcAddress*(name: ARRAY OF CHAR): Handle;
+    VAR ok: BOOLEAN; handle: Handle;
+  BEGIN
+    handle := SDL3.GetGLProcAddress(name, ok);
+    ASSERT(ok & (handle # NIL));
+    RETURN handle
+  END GetGLProcAddress;
 
   PROCEDURE ShowCursor*;
   BEGIN

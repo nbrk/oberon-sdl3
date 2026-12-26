@@ -1,0 +1,411 @@
+DEFINITION SDL3;
+
+  CONST
+    InitAudio = {4};
+    InitVideo = {5};
+    InitJoystick = {9};
+    InitHaptic = {12};
+    InitGamepad = {13};
+    InitEvents = {14};
+    InitSensor = {15};
+    InitCamera = {16};
+
+    WindowFullscreen = {0};
+    WindowOpenGL = {1};
+    WindowHidden = {3};
+    WindowBorderless = {4};
+    WindowResizable = {5};
+    WindowHighPixelDensity = {13};
+    WindowAlwaysOnTop = {16};
+    WindowUtility = {17};
+    WindowTransparent = {30};
+
+    EventQuit = 00100H;
+    EventWindowResized = 00206H;
+    EventWindowDisplayScaleChanged = 00214H;
+    EventWindowCloseRequested = 00210H;
+    EventWindowPixelSizeChanged = 00207H;
+    EventKeyDown = 00300H;
+    EventKeyUp = 00301H;
+    EventTextInput = 00303H;
+    EventMouseMotion = 00400H;
+    EventMouseButtonDown = 00401H;
+    EventMouseButtonUp = 00402H;
+    EventMouseWheel = 00403H;
+
+    ButtonLeft = 1;
+    ButtonMiddle = 2;
+    ButtonRight = 3;
+    ButtonX1 = 4;
+    ButtonX2 = 5;
+
+    KeyReturn = 000000DH;
+    KeyEscape = 0000001BH;
+    KeyBackspace = 08H;
+    KeyTab = 09H;
+    KeySpace = 20H;
+    KeyA = 61H;
+    KeyB = 62H;
+    KeyC = 63H;
+    KeyE = 65H;
+    KeyR = 72H;
+    KeyQ = 71H;
+    KeyV = 76H;
+    KeyX = 78H;
+    KeyZ = 7AH;
+    KeyDelete = 7FH;
+    KeyF1 = 04000003AH;
+    KeyF2 = 04000003BH;
+    KeyF3 = 04000003CH;
+    KeyF4 = 04000003DH;
+    KeyF5 = 04000003EH;
+    KeyF6 = 04000003FH;
+    KeyF7 = 040000040H;
+    KeyF8 = 040000041H;
+    KeyF9 = 040000042H;
+    KeyF10 = 040000043H;
+    KeyF11 = 040000044H;
+    KeyF12 = 040000045H;
+    KeyInsert = 040000049H;
+    KeyHome = 04000004AH;
+    KeyPageUp = 04000004BH;
+    KeyEnd = 04000004DH;
+    KeyPageDown = 04000004EH;
+    KeyRight = 04000004FH;
+    KeyLeft = 040000050H;
+    KeyDown = 040000051H;
+    KeyUp = 040000052H;
+    KeyLeftCtrl = 0400000E0H;
+    KeyLeftShift = 0400000E1H;
+    KeyLeftAlt = 0400000E2H;
+    KeyRightCtrl = 0400000E4H;
+    KeyRightShift = 0400000E5H;
+    KeyRightAlt = 0400000E6H;
+    KeyKeypadEnter = 040000058H;
+
+    ModNone = 0;
+    ModLeftShift = 1;
+    ModRightShift = 2;
+    ModLeftCtrl = 40H;
+    ModRightCtrl = 80H;
+    ModLeftAlt = 100H;
+    ModRightAlt = 200H;
+    ModLeftGui = 400H;
+    ModRightGui = 800H;
+    ModCtrl = 0C0H;
+    ModShift = 3;
+    ModAlt = 300H;
+    ModGui = 0C00H;
+
+    PixelFormatUnknown = 0;
+    PixelFormatIndex1LSB = 011100100H;
+    PixelFormatRGB332 = 014110801H;
+    PixelFormatRGB565 = 015151002H;
+    PixelFormatBGR565 = 015551002H;
+    PixelFormatRGB24 = 017101803H;
+    PixelFormatBGR24 = 017401803H;
+    PixelFormatRGBX8888 = 016261804H;
+    PixelFormatRGBA8888 = 016462004H;
+    PixelFormatARGB8888 = 016362004H;
+    PixelFormatABGR8888 = 016762004H;
+    PixelFormatBGRA8888 = 016862004H;
+    PixelFormatRGBA32 = 016762004H;
+    PixelFormatARGB32 = 016862004H;
+    PixelFormatBGRA32 = 016362004H;
+    PixelFormatABGR32 = 016462004H;
+
+    TextureAccessStatic = 0;
+    TextureAccessStreaming = 1;
+    TextureAccessTarget = 2;
+
+    BlendModeNone = 0;
+    BlendModeBlend = 1;
+    BlendModeAdd = 2;
+    BlendModeMod = 4;
+    BlendModeInvalid = 7FFFFFFFH;
+
+    FlipNone = 0;
+    FlipHorizontal = 1;
+    FlipVertical = 2;
+    FlipHorizontalAndVertical = 3;
+
+    LogicalPresentationDisabled = 0;
+    LogicalPresentationStretch = 1;
+    LogicalPresentationLetterbox = 2;
+    LogicalPresentationOverscan = 3;
+    LogicalPresentationIntegerScale = 4;
+
+    ScaleModeNearest = 0;
+    ScaleModeLinear = 1;
+    ScaleModeInvalid = -1;
+
+    ObjectWindow = 1;
+    ObjectRenderer = 2;
+    ObjectTexture = 3;
+    ObjectSurface = 4;
+    ObjectFont = 5;
+
+  TYPE
+    Object = POINTER TO ObjectDesc;
+
+    Handle = POINTER TO HandleDesc;
+
+    Event = POINTER TO EventDesc;
+    EventDesc = RECORD
+      type: INTEGER;
+      timestampMs: INTEGER;
+      windowID: INTEGER;
+      key: INTEGER;
+      scancode: INTEGER;
+      modifiers: INTEGER;
+      down: BOOLEAN;
+      repeat: BOOLEAN;
+      x: REAL;
+      y: REAL;
+      xrel: REAL;
+      yrel: REAL;
+      button: INTEGER;
+      clicks: INTEGER;
+      direction: INTEGER;
+      data1: INTEGER;
+      data2: INTEGER;
+      text: ARRAY 64 OF CHAR;
+      textLen: INTEGER
+    END;
+
+    Rect = RECORD
+      x, y: REAL;
+      w, h: REAL
+    END;
+
+    Color = RECORD
+      r, g, b, a: INTEGER
+    END;
+
+  PROCEDURE Init(flags: SET; VAR ok: BOOLEAN);
+
+  PROCEDURE Quit;
+
+  PROCEDURE ErrorText(VAR buffer: ARRAY OF CHAR);
+
+  PROCEDURE NewWindow(title: ARRAY OF CHAR; w, h: INTEGER; flags: SET;
+                       VAR ok: BOOLEAN): Object;
+
+  PROCEDURE NewWindowAndRenderer(title: ARRAY OF CHAR; w, h: INTEGER;
+                                  flags: SET; VAR window, renderer: Object;
+                                  VAR ok: BOOLEAN);
+
+  PROCEDURE NewRenderer(window: Object; name: ARRAY OF CHAR;
+                         VAR ok: BOOLEAN): Object;
+
+  PROCEDURE NewSoftwareRenderer(surface: Object; VAR ok: BOOLEAN): Object;
+
+  PROCEDURE Destroy(object: Object);
+
+  PROCEDURE WindowSize(window: Object; VAR w, h: INTEGER; VAR ok: BOOLEAN);
+
+  PROCEDURE WindowSizeInPixels(window: Object; VAR w, h: INTEGER;
+                                VAR ok: BOOLEAN);
+
+  PROCEDURE WindowID(window: Object; VAR id: INTEGER);
+
+  PROCEDURE WindowDisplayScale(window: Object): REAL;
+
+  PROCEDURE SetWindowTitle(window: Object; title: ARRAY OF CHAR;
+                            VAR ok: BOOLEAN);
+
+  PROCEDURE SetWindowSize(window: Object; w, h: INTEGER; VAR ok: BOOLEAN);
+
+  PROCEDURE SetWindowResizable(window: Object; resizable: BOOLEAN;
+                                VAR ok: BOOLEAN);
+
+  PROCEDURE ShowWindow(window: Object; VAR ok: BOOLEAN);
+
+  PROCEDURE HideWindow(window: Object; VAR ok: BOOLEAN);
+
+  PROCEDURE RaiseWindow(window: Object; VAR ok: BOOLEAN);
+
+  PROCEDURE WindowFromEvent(event: Event; VAR ok: BOOLEAN): Object;
+
+  PROCEDURE TextureSize(texture: Object; VAR w, h: REAL;
+                         VAR ok: BOOLEAN);
+
+  PROCEDURE RenderOutputSize(renderer: Object; VAR w, h: INTEGER;
+                              VAR ok: BOOLEAN);
+
+  PROCEDURE SetRenderTarget(renderer, texture: Object; VAR ok: BOOLEAN);
+
+  PROCEDURE GetRenderTarget(renderer: Object): Object;
+
+  PROCEDURE RenderClear(renderer: Object; VAR ok: BOOLEAN);
+
+  PROCEDURE RenderPresent(renderer: Object; VAR ok: BOOLEAN);
+
+  PROCEDURE SetRenderDrawColor(renderer: Object; r, g, b, a: INTEGER;
+                                VAR ok: BOOLEAN);
+
+  PROCEDURE SetRenderDrawColorFloat(renderer: Object; r, g, b, a: REAL;
+                                     VAR ok: BOOLEAN);
+
+  PROCEDURE SetRenderDrawBlendMode(renderer: Object; mode: INTEGER;
+                                    VAR ok: BOOLEAN);
+
+  PROCEDURE GetRenderDrawBlendMode(renderer: Object; VAR mode: INTEGER;
+                                    VAR ok: BOOLEAN);
+
+  PROCEDURE SetRenderViewport(renderer: Object; x, y, w, h: REAL;
+                               enabled: BOOLEAN; VAR ok: BOOLEAN);
+
+  PROCEDURE GetRenderViewport(renderer: Object; VAR x, y, w, h: REAL;
+                               VAR : BOOLEAN);
+
+  PROCEDURE SetRenderClipRect(renderer: Object; x, y, w, h: REAL;
+                               enabled: BOOLEAN; VAR ok: BOOLEAN);
+
+  PROCEDURE GetRenderClipRect(renderer: Object; VAR x, y, w, h: REAL;
+                               VAR : BOOLEAN);
+
+  PROCEDURE RenderClipEnabled(renderer: Object): BOOLEAN;
+
+  PROCEDURE SetRenderLogicalPresentation(renderer: Object; w, h, mode: INTEGER;
+                                          VAR ok: BOOLEAN);
+
+  PROCEDURE GetRenderLogicalPresentation(renderer: Object; VAR w, h, mode: INTEGER;
+                                          VAR ok: BOOLEAN);
+
+  PROCEDURE RenderTexture(renderer, texture: Object;
+                           : REAL; srcEnabled: BOOLEAN;
+                           : REAL; dstEnabled: BOOLEAN;
+                           VAR ok: BOOLEAN);
+
+  PROCEDURE SetRenderVSync(renderer: Object; vsync: INTEGER; VAR ok: BOOLEAN);
+
+  PROCEDURE GetRenderVSync(renderer: Object; VAR vsync: INTEGER; VAR ok: BOOLEAN);
+
+  PROCEDURE ConvertEventToRenderCoordinates(renderer: Object; event: Event;
+                                             VAR ok: BOOLEAN);
+
+  PROCEDURE StartTextInput(window: Object; VAR ok: BOOLEAN);
+
+  PROCEDURE StopTextInput(window: Object; VAR ok: BOOLEAN);
+
+  PROCEDURE TextInputActive(window: Object): BOOLEAN;
+
+  PROCEDURE SetTextInputArea(window: Object; x, y, w, h: INTEGER; cursor: INTEGER;
+                              VAR ok: BOOLEAN);
+
+  PROCEDURE ShowCursor();
+
+  PROCEDURE HideCursor();
+
+  PROCEDURE SetRenderScale(renderer: Object; x, y: REAL; VAR ok: BOOLEAN);
+
+  PROCEDURE GetRenderScale(renderer: Object; VAR x, y: REAL;
+                            VAR ok: BOOLEAN);
+
+  PROCEDURE RenderPoint(renderer: Object; x, y: REAL; VAR ok: BOOLEAN);
+
+  PROCEDURE RenderLine(renderer: Object; x1, y1, x2, y2: REAL;
+                        VAR ok: BOOLEAN);
+
+  PROCEDURE RenderRect(renderer: Object; x, y, w, h: REAL;
+                        VAR ok: BOOLEAN);
+
+  PROCEDURE RenderFillRect(renderer: Object; x, y, w, h: REAL;
+                            VAR ok: BOOLEAN);
+
+  PROCEDURE RenderDebugText(renderer: Object; x, y: REAL;
+                             text: ARRAY OF CHAR; VAR ok: BOOLEAN);
+
+  PROCEDURE RenderGeometryRaw(renderer, texture: Object;
+                               VAR vertices: ARRAY OF REAL;
+                               : INTEGER;
+                               VAR indices: ARRAY OF INTEGER;
+                               : INTEGER;
+                               VAR ok: BOOLEAN);
+
+  PROCEDURE NewTexture(renderer: Object; format: INTEGER; access: INTEGER;
+                        : INTEGER; VAR ok: BOOLEAN): Object;
+
+  PROCEDURE NewTextureFromSurface(renderer, surface: Object;
+                                   VAR ok: BOOLEAN): Object;
+
+  PROCEDURE UpdateTexture(texture: Object; x, y, w, h: INTEGER;
+                           VAR pixels: ARRAY OF CHAR; pitch: INTEGER;
+                           VAR ok: BOOLEAN);
+
+  PROCEDURE LockTextureToSurface(texture: Object; x, y, w, h: INTEGER;
+                                  VAR surface: Object; VAR ok: BOOLEAN);
+
+  PROCEDURE UnlockTexture(texture: Object);
+
+  PROCEDURE SetTextureBlendMode(texture: Object; mode: INTEGER;
+                                 VAR ok: BOOLEAN);
+
+  PROCEDURE GetTextureBlendMode(texture: Object; VAR mode: INTEGER;
+                                 VAR ok: BOOLEAN);
+
+  PROCEDURE SetTextureScaleMode(texture: Object; mode: INTEGER;
+                                 VAR ok: BOOLEAN);
+
+  PROCEDURE GetTextureScaleMode(texture: Object; VAR mode: INTEGER;
+                                 VAR ok: BOOLEAN);
+
+  PROCEDURE NewSurface(w, h, format: INTEGER; VAR ok: BOOLEAN): Object;
+
+  PROCEDURE NewSurfaceFrom(w, h, format: INTEGER; pixels: Handle;
+                            pitch: INTEGER; VAR ok: BOOLEAN): Object;
+
+  PROCEDURE LockSurface(surface: Object; VAR pixels: Handle; VAR pitch: INTEGER;
+                         VAR ok: BOOLEAN);
+
+  PROCEDURE UnlockSurface(surface: Object);
+
+  PROCEDURE SurfaceWidth(surface: Object): INTEGER;
+
+  PROCEDURE SurfaceHeight(surface: Object): INTEGER;
+
+  PROCEDURE SurfacePitch(surface: Object): INTEGER;
+
+  PROCEDURE SurfaceFormat(surface: Object): INTEGER;
+
+  PROCEDURE ConvertSurface(surface: Object; format: INTEGER;
+                            VAR ok: BOOLEAN): Object;
+
+  PROCEDURE FlipSurface(surface: Object; flip: INTEGER; VAR ok: BOOLEAN);
+
+  PROCEDURE SetSurfaceBlendMode(surface: Object; mode: INTEGER;
+                                 VAR ok: BOOLEAN);
+
+  PROCEDURE GetSurfaceBlendMode(surface: Object; VAR mode: INTEGER;
+                                 VAR ok: BOOLEAN);
+
+  PROCEDURE MapSurfaceRGBA(surface: Object; r, g, b, a: INTEGER): INTEGER;
+
+  PROCEDURE MapSurfaceRGB(surface: Object; r, g, b: INTEGER): INTEGER;
+
+  PROCEDURE SetPixels(pixels: Handle; offset: INTEGER; r, g, b, a: INTEGER;
+                       VAR ok: BOOLEAN);
+
+  PROCEDURE GetPixels(pixels: Handle; offset: INTEGER;
+                       VAR : INTEGER; VAR ok: BOOLEAN);
+
+  PROCEDURE PollEvent(VAR event: Event);
+
+  PROCEDURE WaitEvent(VAR event: Event);
+
+  PROCEDURE PushEvent(event: Event; VAR ok: BOOLEAN);
+
+  PROCEDURE FlushEvents;
+
+  PROCEDURE GetTicks(): INTEGER;
+
+  PROCEDURE Delay(ms: INTEGER);
+
+  PROCEDURE ClipboardText(VAR buffer: ARRAY OF CHAR; VAR ok: BOOLEAN);
+
+  PROCEDURE SetClipboardText(text: ARRAY OF CHAR; VAR ok: BOOLEAN);
+
+  PROCEDURE RawHandle(object: Object): Handle;
+
+END SDL3.

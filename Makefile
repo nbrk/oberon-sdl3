@@ -19,15 +19,16 @@ MODULES := SDL3 SDL3Image SDL3TTF SDL SDLImage SDLTTF
 OBNC_OBJECTS := .obnc/SDL.obn.o .obnc/SDLImage.obn.o .obnc/SDLTTF.obn.o
 C_OBJECTS := .obnc/SDL3-impl.o .obnc/SDL3Image-impl.o .obnc/SDL3TTF-impl.o
 
-TEST_MODULES := LowLevel EventsTest ImageTest TTFTest
+TEST_MODULES := LowLevel EventsTest ImageTest TTFTest GLTest
 TEST_TARGETS := $(addprefix tests/bin/,$(TEST_MODULES))
-EXAMPLE_MODULES := SDLDemo
-EXAMPLE_TARGETS := examples/SDLDemo
+GL_TEST_TARGETS := tests/bin/GLTest tests/bin/GLContextTest
+EXAMPLE_MODULES := SDLDemo GLDemo
+EXAMPLE_TARGETS := $(addprefix examples/,$(EXAMPLE_MODULES))
 
 OBNC_RUNTIME := $(OBNC_LIBDIR)/OBNC.o
 OBNC_STDLIB := $(OBNC_LIBDIR)/Out.o
 
-.PHONY: all test examples clean .obnc-dir
+.PHONY: all test test-gl examples clean .obnc-dir
 
 .obnc-dir:
 	mkdir -p .obnc
@@ -78,7 +79,7 @@ $(ARCHIVE): $(C_OBJECTS) $(OBNC_OBJECTS)
 .obnc/%.c: tests/%.obn | .obnc-dir
 	$(OBNC_COMPILE) -e $<
 
-.obnc/SDLDemo.c: examples/SDLDemo.obn | .obnc-dir
+.obnc/%.c: examples/%.obn | .obnc-dir
 	$(OBNC_COMPILE) -e $<
 
 .obnc/%.o: .obnc/%.c | .obnc-dir
@@ -88,14 +89,18 @@ tests/bin/%: .obnc/%.o $(ARCHIVE) | .obnc-dir
 	mkdir -p tests/bin
 	$(CC) -o $@ $< $(ARCHIVE) $(OBNC_RUNTIME) $(OBNC_STDLIB) $(SDL_LIBS) -lgc -lm
 
-examples/SDLDemo: .obnc/SDLDemo.o $(ARCHIVE) | .obnc-dir
+examples/%: .obnc/%.o $(ARCHIVE) | .obnc-dir
 	mkdir -p examples
 	$(CC) -o $@ $< $(ARCHIVE) $(OBNC_RUNTIME) $(OBNC_STDLIB) $(SDL_LIBS) -lgc -lm
 
 test: $(TEST_TARGETS)
 	SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy ./tests/run_tests.sh
 
+test-gl: $(GL_TEST_TARGETS)
+	SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./tests/bin/GLTest
+	SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./tests/bin/GLContextTest
+
 examples: $(EXAMPLE_TARGETS)
 
 clean:
-	rm -rf $(ARCHIVE) .obnc tests/bin examples/SDLDemo
+	rm -rf $(ARCHIVE) .obnc tests/bin $(EXAMPLE_TARGETS)

@@ -5,3 +5,4 @@
 # Test and example executables
 /tests/bin/
 /examples/SDLDemo
+/examples/GLDemo

@@ -144,6 +144,51 @@ MODULE SDL3;
     ObjectTexture* = 3;
     ObjectSurface* = 4;
     ObjectFont* = 5;
+    ObjectGLContext* = 6;
+
+    GLAttrRedSize* = 0;
+    GLAttrGreenSize* = 1;
+    GLAttrBlueSize* = 2;
+    GLAttrAlphaSize* = 3;
+    GLAttrBufferSize* = 4;
+    GLAttrDoubleBuffer* = 5;
+    GLAttrDepthSize* = 6;
+    GLAttrStencilSize* = 7;
+    GLAttrAccumRedSize* = 8;
+    GLAttrAccumGreenSize* = 9;
+    GLAttrAccumBlueSize* = 10;
+    GLAttrAccumAlphaSize* = 11;
+    GLAttrStereo* = 12;
+    GLAttrMultisampleBuffers* = 13;
+    GLAttrMultisampleSamples* = 14;
+    GLAttrAcceleratedVisual* = 15;
+    GLAttrRetainedBacking* = 16;
+    GLAttrContextMajorVersion* = 17;
+    GLAttrContextMinorVersion* = 18;
+    GLAttrContextFlags* = 19;
+    GLAttrContextProfileMask* = 20;
+    GLAttrShareWithCurrentContext* = 21;
+    GLAttrFramebufferSRGBCapable* = 22;
+    GLAttrContextReleaseBehavior* = 23;
+    GLAttrContextResetNotification* = 24;
+    GLAttrContextNoError* = 25;
+    GLAttrFloatBuffers* = 26;
+    GLAttrEGLPlatform* = 27;
+
+    GLProfileCore* = 1;
+    GLProfileCompatibility* = 2;
+    GLProfileES* = 4;
+
+    GLContextDebugFlag* = 1;
+    GLContextForwardCompatibleFlag* = 2;
+    GLContextRobustAccessFlag* = 4;
+    GLContextResetIsolationFlag* = 8;
+
+    GLContextReleaseBehaviorNone* = 0;
+    GLContextReleaseBehaviorFlush* = 1;
+
+    GLContextResetNoNotification* = 0;
+    GLContextResetLoseContext* = 1;
 
   TYPE
     Object* = POINTER TO ObjectDesc;
@@ -461,6 +506,64 @@ MODULE SDL3;
   BEGIN
     ok := FALSE
   END SetTextInputArea;
+
+  PROCEDURE SetGLAttribute*(attr, value: INTEGER; VAR ok: BOOLEAN);
+  BEGIN
+    ok := FALSE
+  END SetGLAttribute;
+
+  PROCEDURE GetGLAttribute*(attr: INTEGER; VAR value: INTEGER;
+                            VAR ok: BOOLEAN);
+  BEGIN
+    value := 0;
+    ok := FALSE
+  END GetGLAttribute;
+
+  PROCEDURE ResetGLAttributes*;
+  BEGIN
+  END ResetGLAttributes;
+
+  PROCEDURE NewGLContext*(window: Object; VAR ok: BOOLEAN): Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END NewGLContext;
+
+  PROCEDURE MakeGLCurrent*(window, context: Object; VAR ok: BOOLEAN);
+  BEGIN
+    ok := FALSE
+  END MakeGLCurrent;
+
+  PROCEDURE MakeGLWindowCurrent*(window: Object; VAR ok: BOOLEAN);
+  BEGIN
+    ok := FALSE
+  END MakeGLWindowCurrent;
+
+  PROCEDURE DestroyGLContext*(context: Object);
+  BEGIN
+  END DestroyGLContext;
+
+  PROCEDURE SetGLSwapInterval*(interval: INTEGER; VAR ok: BOOLEAN);
+  BEGIN
+    ok := FALSE
+  END SetGLSwapInterval;
+
+  PROCEDURE GetGLSwapInterval*(VAR interval: INTEGER; VAR ok: BOOLEAN);
+  BEGIN
+    interval := 0;
+    ok := FALSE
+  END GetGLSwapInterval;
+
+  PROCEDURE SwapGLWindow*(window: Object; VAR ok: BOOLEAN);
+  BEGIN
+    ok := FALSE
+  END SwapGLWindow;
+
+  PROCEDURE GetGLProcAddress*(name: ARRAY OF CHAR; VAR ok: BOOLEAN): Handle;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END GetGLProcAddress;
 
   PROCEDURE ShowCursor*();
   BEGIN

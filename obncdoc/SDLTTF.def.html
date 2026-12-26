@@ -1,0 +1,124 @@
+<!DOCTYPE html PUBLIC '-//W3C//DTD XHTML 1.0 Strict//EN' 'http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd'>
+<html xmlns='http://www.w3.org/1999/xhtml' xml:lang='en' lang='en'>
+	<head>
+		<meta name='viewport' content='width=device-width, initial-scale=1.0' />
+		<meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+		<title>DEFINITION SDLTTF</title>
+		<link rel='stylesheet' type='text/css' href='style.css' />
+	</head>
+	<body>
+		<p><a href='index.html'>Index</a></p>
+
+		<pre>
+DEFINITION <em>SDLTTF</em>;
+
+  IMPORT SDL, SDL3TTF;
+
+  CONST
+    StyleNormal = SDL3TTF.StyleNormal;
+    StyleBold = SDL3TTF.StyleBold;
+    StyleItalic = SDL3TTF.StyleItalic;
+    StyleUnderline = SDL3TTF.StyleUnderline;
+    StyleStrikethrough = SDL3TTF.StyleStrikethrough;
+
+    HintingInvalid = SDL3TTF.HintingInvalid;
+    HintingNormal = SDL3TTF.HintingNormal;
+    HintingLight = SDL3TTF.HintingLight;
+    HintingMono = SDL3TTF.HintingMono;
+    HintingNone = SDL3TTF.HintingNone;
+    HintingLightSubpixel = SDL3TTF.HintingLightSubpixel;
+    HintingSubpixel = SDL3TTF.HintingSubpixel;
+
+    DirectionLeftToRight = SDL3TTF.DirectionLeftToRight;
+    DirectionRightToLeft = SDL3TTF.DirectionRightToLeft;
+    DirectionTopToBottom = SDL3TTF.DirectionTopToBottom;
+    DirectionBottomToTop = SDL3TTF.DirectionBottomToTop;
+
+    RenderSolid = SDL3TTF.RenderSolid;
+    RenderShaded = SDL3TTF.RenderShaded;
+    RenderBlended = SDL3TTF.RenderBlended;
+    RenderLCD = SDL3TTF.RenderLCD;
+
+  TYPE
+    Style = SDL3TTF.Style;
+
+  PROCEDURE <em>Init</em>;
+
+  PROCEDURE <em>Quit</em>;
+
+  PROCEDURE <em>OpenFont</em>(file: ARRAY OF CHAR; size: REAL): SDL.Object;
+
+  PROCEDURE <em>CloseFont</em>(font: SDL.Object);
+
+  PROCEDURE <em>SetFontSize</em>(font: SDL.Object; size: REAL);
+
+  PROCEDURE <em>GetFontSize</em>(font: SDL.Object): REAL;
+
+  PROCEDURE <em>SetFontStyle</em>(font: SDL.Object; style: Style);
+
+  PROCEDURE <em>GetFontStyle</em>(font: SDL.Object): Style;
+
+  PROCEDURE <em>SetFontOutline</em>(font: SDL.Object; outline: INTEGER);
+
+  PROCEDURE <em>GetFontOutline</em>(font: SDL.Object): INTEGER;
+
+  PROCEDURE <em>SetFontHinting</em>(font: SDL.Object; hinting: INTEGER);
+
+  PROCEDURE <em>GetFontHinting</em>(font: SDL.Object): INTEGER;
+
+  PROCEDURE <em>SetFontSDF</em>(font: SDL.Object; enabled: BOOLEAN);
+
+  PROCEDURE <em>GetFontSDF</em>(font: SDL.Object): BOOLEAN;
+
+  PROCEDURE <em>SetFontLineSkip</em>(font: SDL.Object; lineSkip: INTEGER);
+
+  PROCEDURE <em>GetFontLineSkip</em>(font: SDL.Object): INTEGER;
+
+  PROCEDURE <em>SetFontKerning</em>(font: SDL.Object; enabled: BOOLEAN);
+
+  PROCEDURE <em>GetFontKerning</em>(font: SDL.Object): BOOLEAN;
+
+  PROCEDURE <em>GetFontHeight</em>(font: SDL.Object): INTEGER;
+
+  PROCEDURE <em>GetFontAscent</em>(font: SDL.Object): INTEGER;
+
+  PROCEDURE <em>GetFontDescent</em>(font: SDL.Object): INTEGER;
+
+  PROCEDURE <em>SetFontDirection</em>(font: SDL.Object; direction: INTEGER);
+
+  PROCEDURE <em>GetFontDirection</em>(font: SDL.Object): INTEGER;
+
+  PROCEDURE <em>GetStringSize</em>(font: SDL.Object; text: ARRAY OF CHAR;
+                           length: INTEGER; VAR w, h: INTEGER);
+
+  PROCEDURE <em>GetStringSizeWrapped</em>(font: SDL.Object; text: ARRAY OF CHAR;
+                                  : INTEGER;
+                                  VAR : INTEGER);
+
+  PROCEDURE <em>MeasureString</em>(font: SDL.Object; text: ARRAY OF CHAR;
+                           : INTEGER;
+                           VAR : INTEGER);
+
+  PROCEDURE <em>RenderTextSolid</em>(font: SDL.Object; text: ARRAY OF CHAR;
+                             length: INTEGER; fg: SDL.Color): SDL.Object;
+
+  PROCEDURE <em>RenderTextBlended</em>(font: SDL.Object; text: ARRAY OF CHAR;
+                               length: INTEGER; fg: SDL.Color): SDL.Object;
+
+  PROCEDURE <em>RenderTextShaded</em>(font: SDL.Object; text: ARRAY OF CHAR;
+                              length: INTEGER; fg, bg: SDL.Color): SDL.Object;
+
+  PROCEDURE <em>RenderTextLCD</em>(font: SDL.Object; text: ARRAY OF CHAR;
+                           length: INTEGER; fg, bg: SDL.Color): SDL.Object;
+
+  PROCEDURE <em>RenderTextWrapped</em>(font: SDL.Object; text: ARRAY OF CHAR;
+                               : INTEGER;
+                               : SDL.Color): SDL.Object;
+
+  PROCEDURE <em>RenderGlyphBlended</em>(font: SDL.Object; ch: INTEGER;
+                                fg: SDL.Color): SDL.Object;
+
+END SDLTTF.
+</pre>
+	</body>
+</html>

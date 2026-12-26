@@ -1,0 +1,49 @@
+MODULE GLDemo;
+
+  IMPORT SDL, Out;
+
+  VAR window, context: SDL.Object; event: SDL.Event;
+      clearProc: SDL.Handle; running: BOOLEAN;
+
+  BEGIN
+    SDL.Init(SDL.InitVideo + SDL.InitEvents);
+    SDL.SetGLAttribute(SDL.GLAttrContextMajorVersion, 3);
+    SDL.SetGLAttribute(SDL.GLAttrContextMinorVersion, 3);
+    SDL.SetGLAttribute(SDL.GLAttrContextProfileMask, SDL.GLProfileCore);
+    SDL.SetGLAttribute(SDL.GLAttrDoubleBuffer, 1);
+    SDL.SetGLAttribute(SDL.GLAttrDepthSize, 24);
+
+    window := SDL.NewWindow("Oberon-07 + SDL3 OpenGL 3.3 Core",
+                            800, 500,
+                            SDL.WindowResizable + SDL.WindowOpenGL);
+    context := SDL.NewGLContext(window);
+    SDL.SetGLSwapInterval(1);
+    clearProc := SDL.GetGLProcAddress("glClear");
+
+    running := TRUE;
+    WHILE running DO
+      event := NIL;
+      SDL.PollEvent(event);
+      WHILE event # NIL DO
+        IF event.type = SDL.EventQuit THEN
+          running := FALSE
+        ELSIF event.type = SDL.EventKeyDown THEN
+          IF (event.key = SDL.KeyEscape) OR (event.key = SDL.KeyQ) THEN
+            running := FALSE
+          END
+        ELSIF event.type = SDL.EventWindowCloseRequested THEN
+          running := FALSE
+        END;
+        event := NIL;
+        SDL.PollEvent(event)
+      END;
+
+      SDL.SwapGLWindow(window);
+      SDL.Delay(16)
+    END;
+
+    SDL.DestroyGLContext(context);
+    SDL.Destroy(window);
+    SDL.Quit;
+    Out.String("GL demo finished"); Out.Ln
+  END GLDemo.

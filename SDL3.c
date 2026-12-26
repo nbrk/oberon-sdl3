@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 
 #include ".obnc/SDL3.h"
+#include "SDL3Interop.h"
 
 #include <SDL3/SDL.h>
 #include <gc.h>
@@ -38,6 +39,7 @@ typedef struct HandleHeap_ {
 	const OBNC_Td *td;
 	struct SDL3__HandleDesc_ fields;
 	void *native;
+	SDL_FunctionPointer proc;
 } HandleHeap_;
 
 typedef char sdl3_real_must_fit_float_[(sizeof(OBNC_REAL) >= sizeof(float)) ? 1 : -1];
@@ -58,6 +60,27 @@ typedef char sdl3_event_scale_must_match_[(SDL3__EventWindowDisplayScaleChanged_
 typedef char sdl3_event_close_must_match_[(SDL3__EventWindowCloseRequested_ == SDL_EVENT_WINDOW_CLOSE_REQUESTED) ? 1 : -1];
 typedef char sdl3_event_pixel_must_match_[(SDL3__EventWindowPixelSizeChanged_ == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) ? 1 : -1];
 typedef char sdl3_pixel_rgba32_must_match_[(SDL3__PixelFormatRGBA32_ == SDL_PIXELFORMAT_RGBA32) ? 1 : -1];
+typedef char sdl3_gl_attr_major_must_match_[(SDL3__GLAttrContextMajorVersion_ == SDL_GL_CONTEXT_MAJOR_VERSION) ? 1 : -1];
+typedef char sdl3_gl_attr_red_must_match_[(SDL3__GLAttrRedSize_ == SDL_GL_RED_SIZE) ? 1 : -1];
+typedef char sdl3_gl_attr_double_buffer_must_match_[(SDL3__GLAttrDoubleBuffer_ == SDL_GL_DOUBLEBUFFER) ? 1 : -1];
+typedef char sdl3_gl_attr_depth_must_match_[(SDL3__GLAttrDepthSize_ == SDL_GL_DEPTH_SIZE) ? 1 : -1];
+typedef char sdl3_gl_attr_stencil_must_match_[(SDL3__GLAttrStencilSize_ == SDL_GL_STENCIL_SIZE) ? 1 : -1];
+typedef char sdl3_gl_attr_minor_must_match_[(SDL3__GLAttrContextMinorVersion_ == SDL_GL_CONTEXT_MINOR_VERSION) ? 1 : -1];
+typedef char sdl3_gl_attr_flags_must_match_[(SDL3__GLAttrContextFlags_ == SDL_GL_CONTEXT_FLAGS) ? 1 : -1];
+typedef char sdl3_gl_attr_profile_must_match_[(SDL3__GLAttrContextProfileMask_ == SDL_GL_CONTEXT_PROFILE_MASK) ? 1 : -1];
+typedef char sdl3_gl_attr_share_must_match_[(SDL3__GLAttrShareWithCurrentContext_ == SDL_GL_SHARE_WITH_CURRENT_CONTEXT) ? 1 : -1];
+typedef char sdl3_gl_attr_release_must_match_[(SDL3__GLAttrContextReleaseBehavior_ == SDL_GL_CONTEXT_RELEASE_BEHAVIOR) ? 1 : -1];
+typedef char sdl3_gl_attr_reset_must_match_[(SDL3__GLAttrContextResetNotification_ == SDL_GL_CONTEXT_RESET_NOTIFICATION) ? 1 : -1];
+typedef char sdl3_gl_attr_no_error_must_match_[(SDL3__GLAttrContextNoError_ == SDL_GL_CONTEXT_NO_ERROR) ? 1 : -1];
+typedef char sdl3_gl_attr_float_buffers_must_match_[(SDL3__GLAttrFloatBuffers_ == SDL_GL_FLOATBUFFERS) ? 1 : -1];
+typedef char sdl3_gl_attr_egl_platform_must_match_[(SDL3__GLAttrEGLPlatform_ == SDL_GL_EGL_PLATFORM) ? 1 : -1];
+typedef char sdl3_gl_profile_core_must_match_[(SDL3__GLProfileCore_ == SDL_GL_CONTEXT_PROFILE_CORE) ? 1 : -1];
+typedef char sdl3_gl_profile_compatibility_must_match_[(SDL3__GLProfileCompatibility_ == SDL_GL_CONTEXT_PROFILE_COMPATIBILITY) ? 1 : -1];
+typedef char sdl3_gl_profile_es_must_match_[(SDL3__GLProfileES_ == SDL_GL_CONTEXT_PROFILE_ES) ? 1 : -1];
+typedef char sdl3_gl_debug_flag_must_match_[(SDL3__GLContextDebugFlag_ == SDL_GL_CONTEXT_DEBUG_FLAG) ? 1 : -1];
+typedef char sdl3_gl_forward_flag_must_match_[(SDL3__GLContextForwardCompatibleFlag_ == SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG) ? 1 : -1];
+typedef char sdl3_gl_robust_flag_must_match_[(SDL3__GLContextRobustAccessFlag_ == SDL_GL_CONTEXT_ROBUST_ACCESS_FLAG) ? 1 : -1];
+typedef char sdl3_gl_reset_isolation_flag_must_match_[(SDL3__GLContextResetIsolationFlag_ == SDL_GL_CONTEXT_RESET_ISOLATION_FLAG) ? 1 : -1];
 
 static void destroyNative_(int kind_, void *native_)
 {
@@ -76,6 +99,12 @@ static void destroyNative_(int kind_, void *native_)
 		break;
 	case SDL3__ObjectSurface_:
 		SDL_DestroySurface((SDL_Surface *) native_);
+		break;
+	case SDL3__ObjectGLContext_:
+		if (SDL_GL_GetCurrentContext() == (SDL_GLContext) native_) {
+			SDL_GL_MakeCurrent(NULL, NULL);
+		}
+		SDL_GL_DestroyContext((SDL_GLContext) native_);
 		break;
 	default:
 		break;
@@ -102,6 +131,34 @@ static ObjectHeap_ *objectHeap_(SDL3__Object_ object_)
 static HandleHeap_ *handleHeap_(SDL3__Handle_ handle_)
 {
 	return (HandleHeap_ *) ((char *) handle_ - offsetof(HandleHeap_, fields));
+}
+
+static SDL3__Handle_ newHandle_(void *native_)
+{
+	HandleHeap_ *heap_;
+
+	heap_ = (HandleHeap_ *) OBNC_Allocate(sizeof *heap_, OBNC_REGULAR_ALLOC);
+	if (heap_ == NULL) {
+		return NULL;
+	}
+	memset(heap_, 0, sizeof *heap_);
+	heap_->td = &SDL3__HandleDesc_td;
+	heap_->native = native_;
+	return &heap_->fields;
+}
+
+static SDL3__Handle_ newProcHandle_(SDL_FunctionPointer proc_)
+{
+	HandleHeap_ *heap_;
+
+	heap_ = (HandleHeap_ *) OBNC_Allocate(sizeof *heap_, OBNC_REGULAR_ALLOC);
+	if (heap_ == NULL) {
+		return NULL;
+	}
+	memset(heap_, 0, sizeof *heap_);
+	heap_->td = &SDL3__HandleDesc_td;
+	heap_->proc = proc_;
+	return &heap_->fields;
 }
 
 static void objectFinalizer_(void *heap_, void *clientData_)
@@ -222,6 +279,11 @@ static SDL_Texture *textureRaw_(SDL3__Object_ object_)
 static SDL_Surface *surfaceRaw_(SDL3__Object_ object_)
 {
 	return (SDL_Surface *) nativeOf_(object_, SDL3__ObjectSurface_);
+}
+
+static SDL_GLContext glContextRaw_(SDL3__Object_ object_)
+{
+	return (SDL_GLContext) nativeOf_(object_, SDL3__ObjectGLContext_);
 }
 
 static void copyEventText_(SDL3__Event_ event_, const char *text_)
@@ -1241,19 +1303,10 @@ void SDL3__SetClipboardText_(const char text_[], OBNC_INTEGER text_len, int *ok_
 
 SDL3__Handle_ SDL3__RawHandle_(SDL3__Object_ object_)
 {
-	HandleHeap_ *heap_;
-
 	if (object_ == NULL || object_->released_) {
 		return NULL;
 	}
-	heap_ = (HandleHeap_ *) OBNC_Allocate(sizeof *heap_, OBNC_REGULAR_ALLOC);
-	if (heap_ == NULL) {
-		return NULL;
-	}
-	memset(heap_, 0, sizeof *heap_);
-	heap_->td = &SDL3__HandleDesc_td;
-	heap_->native = objectHeap_(object_)->native;
-	return &heap_->fields;
+	return newHandle_(objectHeap_(object_)->native);
 }
 
 void *SDL3RawObject(SDL3__Object_ object_)
@@ -1269,7 +1322,47 @@ void *SDL3RawObject(SDL3__Object_ object_)
 
 void *SDL3RawHandle(SDL3__Handle_ handle_)
 {
-	return handle_ == NULL ? NULL : handleHeap_(handle_)->native;
+	if (handle_ == NULL) {
+		return NULL;
+	}
+	return handleHeap_(handle_)->proc != NULL ? NULL : handleHeap_(handle_)->native;
+}
+
+int SDL3RawObjectInfo(SDL3__Object_ object_, struct SDL3ObjectInterop *info_)
+{
+	ObjectHeap_ *heap_;
+
+	if (object_ == NULL || object_->released_ || info_ == NULL) {
+		return 0;
+	}
+	heap_ = objectHeap_(object_);
+	info_->native = heap_->native;
+	info_->kind = (int) object_->kind_;
+	return 1;
+}
+
+void *SDL3RawGLContext(SDL3__Object_ context_)
+{
+	return (void *) glContextRaw_(context_);
+}
+
+void *SDL3RawCurrentGLContext(void)
+{
+	return (void *) SDL_GL_GetCurrentContext();
+}
+
+SDL_FunctionPointer SDL3RawFunction(SDL3__Handle_ handle_)
+{
+	HandleHeap_ *heap_;
+
+	if (handle_ == NULL) {
+		return NULL;
+	}
+	heap_ = handleHeap_(handle_);
+	if (heap_->proc == NULL) {
+		return NULL;
+	}
+	return heap_->proc;
 }
 
 void SDL3__SetRenderLogicalPresentation_(SDL3__Object_ renderer_, OBNC_INTEGER w_, OBNC_INTEGER h_, OBNC_INTEGER mode_, int *ok_)
@@ -1398,6 +1491,130 @@ void SDL3__SetTextInputArea_(SDL3__Object_ window_, OBNC_INTEGER x_, OBNC_INTEGE
 	setOk_(ok_, windowRaw_(window_) != NULL && SDL_SetTextInputArea(windowRaw_(window_), &rect_, (int) cursor_));
 }
 
+void SDL3__SetGLAttribute_(OBNC_INTEGER attr_, OBNC_INTEGER value_, int *ok_)
+{
+	setOk_(ok_, SDL_GL_SetAttribute((SDL_GLAttr) attr_, (int) value_));
+}
+
+void SDL3__GetGLAttribute_(OBNC_INTEGER attr_, OBNC_INTEGER *value_, int *ok_)
+{
+	int nativeValue_;
+
+	if (! SDL_GL_GetAttribute((SDL_GLAttr) attr_, &nativeValue_)) {
+		setOk_(ok_, 0);
+		return;
+	}
+	*value_ = (OBNC_INTEGER) nativeValue_;
+	setOk_(ok_, 1);
+}
+
+void SDL3__ResetGLAttributes_(void)
+{
+	SDL_GL_ResetAttributes();
+}
+
+SDL3__Object_ SDL3__NewGLContext_(SDL3__Object_ window_, int *ok_)
+{
+	SDL_GLContext native_;
+	SDL3__Object_ object_;
+
+	if (windowRaw_(window_) == NULL || (SDL_GetWindowFlags(windowRaw_(window_)) & SDL_WINDOW_OPENGL) == 0) {
+		setOk_(ok_, 0);
+		return NULL;
+	}
+	native_ = SDL_GL_CreateContext(windowRaw_(window_));
+	if (native_ == NULL) {
+		setOk_(ok_, 0);
+		return NULL;
+	}
+	object_ = newObject_(native_, SDL3__ObjectGLContext_, 1);
+	if (object_ == NULL) {
+		setOk_(ok_, 0);
+		return NULL;
+	}
+	setOk_(ok_, 1);
+	return object_;
+}
+
+void SDL3__MakeGLCurrent_(SDL3__Object_ window_, SDL3__Object_ context_, int *ok_)
+{
+	setOk_(ok_, windowRaw_(window_) != NULL && glContextRaw_(context_) != NULL &&
+	       SDL_GL_MakeCurrent(windowRaw_(window_), glContextRaw_(context_)));
+}
+
+void SDL3__MakeGLWindowCurrent_(SDL3__Object_ window_, int *ok_)
+{
+	setOk_(ok_, windowRaw_(window_) != NULL && SDL_GL_MakeCurrent(windowRaw_(window_), NULL));
+}
+
+void SDL3__DestroyGLContext_(SDL3__Object_ context_)
+{
+	SDL_GLContext native_;
+
+	if (context_ == NULL || context_->released_ ||
+	    context_->kind_ != SDL3__ObjectGLContext_) {
+		return;
+	}
+	native_ = glContextRaw_(context_);
+	if (native_ != NULL) {
+		if (SDL_GL_GetCurrentContext() == native_) {
+			SDL_GL_MakeCurrent(NULL, NULL);
+		}
+		SDL_GL_DestroyContext(native_);
+	}
+	objectHeap_(context_)->native = NULL;
+	context_->released_ = 1;
+}
+
+void SDL3__SetGLSwapInterval_(OBNC_INTEGER interval_, int *ok_)
+{
+	setOk_(ok_, SDL_GL_SetSwapInterval((int) interval_));
+}
+
+void SDL3__GetGLSwapInterval_(OBNC_INTEGER *interval_, int *ok_)
+{
+	int nativeInterval_;
+
+	if (! SDL_GL_GetSwapInterval(&nativeInterval_)) {
+		setOk_(ok_, 0);
+		return;
+	}
+	*interval_ = (OBNC_INTEGER) nativeInterval_;
+	setOk_(ok_, 1);
+}
+
+void SDL3__SwapGLWindow_(SDL3__Object_ window_, int *ok_)
+{
+	setOk_(ok_, windowRaw_(window_) != NULL && SDL_GL_SwapWindow(windowRaw_(window_)));
+}
+
+SDL3__Handle_ SDL3__GetGLProcAddress_(const char name_[], OBNC_INTEGER name_len, int *ok_)
+{
+	char *copy_;
+	SDL_FunctionPointer proc_;
+	SDL3__Handle_ handle_;
+
+	copy_ = copyOberonString_(name_, name_len);
+	if (copy_ == NULL || copy_[0] == '\0') {
+		SDL_free(copy_);
+		setOk_(ok_, 0);
+		return NULL;
+	}
+	proc_ = SDL_GL_GetProcAddress(copy_);
+	SDL_free(copy_);
+	if (proc_ == NULL) {
+		setOk_(ok_, 0);
+		return NULL;
+	}
+	handle_ = newProcHandle_(proc_);
+	if (handle_ == NULL) {
+		setOk_(ok_, 0);
+		return NULL;
+	}
+	setOk_(ok_, 1);
+	return handle_;
+}
+
 void SDL3__ShowCursor_(void)
 {
 	SDL_ShowCursor();
@@ -1426,7 +1643,7 @@ void SDL3RawSetObject(SDL3__Object_ object_, void *native_, int kind_, int owned
 	object_->released_ = native_ == NULL ? 1 : 0;
 }
 
-void *SDL3RawCreateObject(void *native_, int kind_, int owned_)
+SDL3__Object_ SDL3RawCreateObject(void *native_, int kind_, int owned_)
 {
 	return newObject_(native_, kind_, owned_);
 }
@@ -1440,6 +1657,11 @@ SDL3__Object_ SDL3RawCreateObjectWithDestructor(void *native_, int kind_, int ow
 		objectHeap_(result_)->destroy = destroy_;
 	}
 	return result_;
+}
+
+SDL3__Object_ SDL3RawCreateGLContext(void *native_, int owned_)
+{
+	return newObject_(native_, SDL3__ObjectGLContext_, owned_);
 }
 
 void SDL3__TextureSize_(SDL3__Object_ texture_, OBNC_REAL *w_, OBNC_REAL *h_, int *ok_)

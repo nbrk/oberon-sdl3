@@ -1,0 +1,109 @@
+DEFINITION SDLTTF;
+
+  IMPORT SDL, SDL3TTF;
+
+  CONST
+    StyleNormal = SDL3TTF.StyleNormal;
+    StyleBold = SDL3TTF.StyleBold;
+    StyleItalic = SDL3TTF.StyleItalic;
+    StyleUnderline = SDL3TTF.StyleUnderline;
+    StyleStrikethrough = SDL3TTF.StyleStrikethrough;
+
+    HintingInvalid = SDL3TTF.HintingInvalid;
+    HintingNormal = SDL3TTF.HintingNormal;
+    HintingLight = SDL3TTF.HintingLight;
+    HintingMono = SDL3TTF.HintingMono;
+    HintingNone = SDL3TTF.HintingNone;
+    HintingLightSubpixel = SDL3TTF.HintingLightSubpixel;
+    HintingSubpixel = SDL3TTF.HintingSubpixel;
+
+    DirectionLeftToRight = SDL3TTF.DirectionLeftToRight;
+    DirectionRightToLeft = SDL3TTF.DirectionRightToLeft;
+    DirectionTopToBottom = SDL3TTF.DirectionTopToBottom;
+    DirectionBottomToTop = SDL3TTF.DirectionBottomToTop;
+
+    RenderSolid = SDL3TTF.RenderSolid;
+    RenderShaded = SDL3TTF.RenderShaded;
+    RenderBlended = SDL3TTF.RenderBlended;
+    RenderLCD = SDL3TTF.RenderLCD;
+
+  TYPE
+    Style = SDL3TTF.Style;
+
+  PROCEDURE Init;
+
+  PROCEDURE Quit;
+
+  PROCEDURE OpenFont(file: ARRAY OF CHAR; size: REAL): SDL.Object;
+
+  PROCEDURE CloseFont(font: SDL.Object);
+
+  PROCEDURE SetFontSize(font: SDL.Object; size: REAL);
+
+  PROCEDURE GetFontSize(font: SDL.Object): REAL;
+
+  PROCEDURE SetFontStyle(font: SDL.Object; style: Style);
+
+  PROCEDURE GetFontStyle(font: SDL.Object): Style;
+
+  PROCEDURE SetFontOutline(font: SDL.Object; outline: INTEGER);
+
+  PROCEDURE GetFontOutline(font: SDL.Object): INTEGER;
+
+  PROCEDURE SetFontHinting(font: SDL.Object; hinting: INTEGER);
+
+  PROCEDURE GetFontHinting(font: SDL.Object): INTEGER;
+
+  PROCEDURE SetFontSDF(font: SDL.Object; enabled: BOOLEAN);
+
+  PROCEDURE GetFontSDF(font: SDL.Object): BOOLEAN;
+
+  PROCEDURE SetFontLineSkip(font: SDL.Object; lineSkip: INTEGER);
+
+  PROCEDURE GetFontLineSkip(font: SDL.Object): INTEGER;
+
+  PROCEDURE SetFontKerning(font: SDL.Object; enabled: BOOLEAN);
+
+  PROCEDURE GetFontKerning(font: SDL.Object): BOOLEAN;
+
+  PROCEDURE GetFontHeight(font: SDL.Object): INTEGER;
+
+  PROCEDURE GetFontAscent(font: SDL.Object): INTEGER;
+
+  PROCEDURE GetFontDescent(font: SDL.Object): INTEGER;
+
+  PROCEDURE SetFontDirection(font: SDL.Object; direction: INTEGER);
+
+  PROCEDURE GetFontDirection(font: SDL.Object): INTEGER;
+
+  PROCEDURE GetStringSize(font: SDL.Object; text: ARRAY OF CHAR;
+                           length: INTEGER; VAR w, h: INTEGER);
+
+  PROCEDURE GetStringSizeWrapped(font: SDL.Object; text: ARRAY OF CHAR;
+                                  : INTEGER;
+                                  VAR : INTEGER);
+
+  PROCEDURE MeasureString(font: SDL.Object; text: ARRAY OF CHAR;
+                           : INTEGER;
+                           VAR : INTEGER);
+
+  PROCEDURE RenderTextSolid(font: SDL.Object; text: ARRAY OF CHAR;
+                             length: INTEGER; fg: SDL.Color): SDL.Object;
+
+  PROCEDURE RenderTextBlended(font: SDL.Object; text: ARRAY OF CHAR;
+                               length: INTEGER; fg: SDL.Color): SDL.Object;
+
+  PROCEDURE RenderTextShaded(font: SDL.Object; text: ARRAY OF CHAR;
+                              length: INTEGER; fg, bg: SDL.Color): SDL.Object;
+
+  PROCEDURE RenderTextLCD(font: SDL.Object; text: ARRAY OF CHAR;
+                           length: INTEGER; fg, bg: SDL.Color): SDL.Object;
+
+  PROCEDURE RenderTextWrapped(font: SDL.Object; text: ARRAY OF CHAR;
+                               : INTEGER;
+                               : SDL.Color): SDL.Object;
+
+  PROCEDURE RenderGlyphBlended(font: SDL.Object; ch: INTEGER;
+                                fg: SDL.Color): SDL.Object;
+
+END SDLTTF.
