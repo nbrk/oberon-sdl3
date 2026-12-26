@@ -1,0 +1,221 @@
+MODULE SDL3TTF;
+
+  IMPORT SDL3;
+
+  CONST
+    StyleNormal* = 0;
+    StyleBold* = 1;
+    StyleItalic* = 2;
+    StyleUnderline* = 4;
+    StyleStrikethrough* = 8;
+
+    HintingInvalid* = -1;
+    HintingNormal* = 0;
+    HintingLight* = 1;
+    HintingMono* = 2;
+    HintingNone* = 3;
+    HintingLightSubpixel* = 4;
+    HintingSubpixel* = 5;
+
+    DirectionInvalid* = 0;
+    DirectionLeftToRight* = 4;
+    DirectionRightToLeft* = 5;
+    DirectionTopToBottom* = 6;
+    DirectionBottomToTop* = 7;
+
+    RenderSolid* = 0;
+    RenderShaded* = 1;
+    RenderBlended* = 2;
+    RenderLCD* = 3;
+
+  TYPE
+    Style* = INTEGER;
+
+  PROCEDURE Init*(VAR ok: BOOLEAN);
+  BEGIN
+    ok := FALSE
+  END Init;
+
+  PROCEDURE Quit*;
+  BEGIN
+  END Quit;
+
+  PROCEDURE OpenFont*(file: ARRAY OF CHAR; size: REAL;
+                      VAR ok: BOOLEAN): SDL3.Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END OpenFont;
+
+  PROCEDURE CloseFont*(font: SDL3.Object);
+  BEGIN
+  END CloseFont;
+
+  PROCEDURE SetFontSize*(font: SDL3.Object; size: REAL; VAR ok: BOOLEAN);
+  BEGIN
+    ok := FALSE
+  END SetFontSize;
+
+  PROCEDURE GetFontSize*(font: SDL3.Object): REAL;
+  BEGIN
+    RETURN 0.0
+  END GetFontSize;
+
+  PROCEDURE SetFontStyle*(font: SDL3.Object; style: Style);
+  BEGIN
+  END SetFontStyle;
+
+  PROCEDURE GetFontStyle*(font: SDL3.Object): Style;
+  BEGIN
+    RETURN StyleNormal
+  END GetFontStyle;
+
+  PROCEDURE SetFontOutline*(font: SDL3.Object; outline: INTEGER;
+                            VAR ok: BOOLEAN);
+  BEGIN
+    ok := FALSE
+  END SetFontOutline;
+
+  PROCEDURE GetFontOutline*(font: SDL3.Object): INTEGER;
+  BEGIN
+    RETURN 0
+  END GetFontOutline;
+
+  PROCEDURE SetFontHinting*(font: SDL3.Object; hinting: INTEGER);
+  BEGIN
+  END SetFontHinting;
+
+  PROCEDURE GetFontHinting*(font: SDL3.Object): INTEGER;
+  BEGIN
+    RETURN 0
+  END GetFontHinting;
+
+  PROCEDURE SetFontSDF*(font: SDL3.Object; enabled: BOOLEAN; VAR ok: BOOLEAN);
+  BEGIN
+    ok := FALSE
+  END SetFontSDF;
+
+  PROCEDURE GetFontSDF*(font: SDL3.Object): BOOLEAN;
+  BEGIN
+    RETURN FALSE
+  END GetFontSDF;
+
+  PROCEDURE SetFontLineSkip*(font: SDL3.Object; lineSkip: INTEGER);
+  BEGIN
+  END SetFontLineSkip;
+
+  PROCEDURE GetFontLineSkip*(font: SDL3.Object): INTEGER;
+  BEGIN
+    RETURN 0
+  END GetFontLineSkip;
+
+  PROCEDURE SetFontKerning*(font: SDL3.Object; enabled: BOOLEAN);
+  BEGIN
+  END SetFontKerning;
+
+  PROCEDURE GetFontKerning*(font: SDL3.Object): BOOLEAN;
+  BEGIN
+    RETURN FALSE
+  END GetFontKerning;
+
+  PROCEDURE GetFontHeight*(font: SDL3.Object): INTEGER;
+  BEGIN
+    RETURN 0
+  END GetFontHeight;
+
+  PROCEDURE GetFontAscent*(font: SDL3.Object): INTEGER;
+  BEGIN
+    RETURN 0
+  END GetFontAscent;
+
+  PROCEDURE GetFontDescent*(font: SDL3.Object): INTEGER;
+  BEGIN
+    RETURN 0
+  END GetFontDescent;
+
+  PROCEDURE SetFontDirection*(font: SDL3.Object; direction: INTEGER;
+                              VAR ok: BOOLEAN);
+  BEGIN
+    ok := FALSE
+  END SetFontDirection;
+
+  PROCEDURE GetFontDirection*(font: SDL3.Object): INTEGER;
+  BEGIN
+    RETURN 0
+  END GetFontDirection;
+
+  PROCEDURE GetStringSize*(font: SDL3.Object; text: ARRAY OF CHAR; length: INTEGER;
+                           VAR w, h: INTEGER; VAR ok: BOOLEAN);
+  BEGIN
+    w := 0;
+    h := 0;
+    ok := FALSE
+  END GetStringSize;
+
+  PROCEDURE GetStringSizeWrapped*(font: SDL3.Object; text: ARRAY OF CHAR;
+                                  length, wrapWidth: INTEGER;
+                                  VAR w, h: INTEGER; VAR ok: BOOLEAN);
+  BEGIN
+    w := 0;
+    h := 0;
+    ok := FALSE
+  END GetStringSizeWrapped;
+
+  PROCEDURE RenderTextSolid*(font: SDL3.Object; text: ARRAY OF CHAR;
+                             length: INTEGER; fg: SDL3.Color;
+                             VAR ok: BOOLEAN): SDL3.Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END RenderTextSolid;
+
+  PROCEDURE RenderTextBlended*(font: SDL3.Object; text: ARRAY OF CHAR;
+                               length: INTEGER; fg: SDL3.Color;
+                               VAR ok: BOOLEAN): SDL3.Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END RenderTextBlended;
+
+  PROCEDURE RenderTextShaded*(font: SDL3.Object; text: ARRAY OF CHAR;
+                              length: INTEGER; fg, bg: SDL3.Color;
+                              VAR ok: BOOLEAN): SDL3.Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END RenderTextShaded;
+
+  PROCEDURE RenderTextLCD*(font: SDL3.Object; text: ARRAY OF CHAR;
+                           length: INTEGER; fg, bg: SDL3.Color;
+                           VAR ok: BOOLEAN): SDL3.Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END RenderTextLCD;
+
+  PROCEDURE RenderTextWrapped*(font: SDL3.Object; text: ARRAY OF CHAR;
+                               length, wrapWidth: INTEGER; mode: INTEGER;
+                               fg, bg: SDL3.Color; VAR ok: BOOLEAN): SDL3.Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END RenderTextWrapped;
+
+  PROCEDURE RenderGlyphBlended*(font: SDL3.Object; ch: INTEGER;
+                                fg: SDL3.Color; VAR ok: BOOLEAN): SDL3.Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END RenderGlyphBlended;
+
+  PROCEDURE MeasureString*(font: SDL3.Object; text: ARRAY OF CHAR;
+                           length, maxWidth: INTEGER;
+                           VAR measuredWidth, measuredLength: INTEGER;
+                           VAR ok: BOOLEAN);
+  BEGIN
+    measuredWidth := 0;
+    measuredLength := 0;
+    ok := FALSE
+  END MeasureString;
+
+END SDL3TTF.

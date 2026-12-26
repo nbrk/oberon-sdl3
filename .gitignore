@@ -1,0 +1,7 @@
+# OBNC build artifacts
+.obnc/
+/libsdl3.a
+
+# Test and example executables
+/tests/bin/
+/examples/SDLDemo

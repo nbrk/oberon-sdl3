@@ -1,0 +1,60 @@
+MODULE SDL3Image;
+
+  IMPORT SDL3;
+
+  PROCEDURE Load*(file: ARRAY OF CHAR; VAR ok: BOOLEAN): SDL3.Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END Load;
+
+  PROCEDURE LoadFromMemory*(VAR data: ARRAY OF CHAR; length: INTEGER;
+                            VAR ok: BOOLEAN): SDL3.Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END LoadFromMemory;
+
+  PROCEDURE LoadTexture*(renderer: SDL3.Object; file: ARRAY OF CHAR;
+                         VAR ok: BOOLEAN): SDL3.Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END LoadTexture;
+
+  PROCEDURE LoadFromMemoryIO*(VAR data: ARRAY OF CHAR; length: INTEGER;
+                              typeName: ARRAY OF CHAR;
+                              VAR ok: BOOLEAN): SDL3.Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END LoadFromMemoryIO;
+
+  PROCEDURE LoadTextureFromMemory*(renderer: SDL3.Object;
+                                   VAR data: ARRAY OF CHAR; length: INTEGER;
+                                   typeName: ARRAY OF CHAR;
+                                   VAR ok: BOOLEAN): SDL3.Object;
+  BEGIN
+    ok := FALSE;
+    RETURN NIL
+  END LoadTextureFromMemory;
+
+  PROCEDURE IsFormat*(VAR data: ARRAY OF CHAR; length: INTEGER;
+                      format: ARRAY OF CHAR): BOOLEAN;
+  BEGIN
+    RETURN FALSE
+  END IsFormat;
+
+  PROCEDURE SavePNG*(surface: SDL3.Object; file: ARRAY OF CHAR;
+                     VAR ok: BOOLEAN);
+  BEGIN
+    ok := FALSE
+  END SavePNG;
+
+  PROCEDURE SaveJPEG*(surface: SDL3.Object; file: ARRAY OF CHAR; quality: INTEGER;
+                      VAR ok: BOOLEAN);
+  BEGIN
+    ok := FALSE
+  END SaveJPEG;
+
+END SDL3Image.

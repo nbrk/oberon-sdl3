@@ -1,0 +1,35 @@
+MODULE ImageTest;
+
+  IMPORT SDL, SDLImage, SDL3Image, Out;
+
+  VAR surface: SDL.Object; handle: SDL.Handle; pitch, r, g, b, a: INTEGER;
+      empty: ARRAY 1 OF CHAR;
+
+  BEGIN
+    surface := SDL.NewSurface(2, 2, SDL.PixelFormatRGBA32);
+    SDL.LockSurface(surface, handle, pitch);
+    SDL.SetPixels(handle, 0, 12, 34, 56, 255);
+    SDL.GetPixels(handle, 0, r, g, b, a);
+    ASSERT((r = 12) & (g = 34) & (b = 56) & (a = 255));
+    SDL.UnlockSurface(surface);
+
+    SDLImage.SavePNG(surface, "/tmp/sdl3-image-test.png");
+    SDL.Destroy(surface);
+    surface := SDLImage.Load("/tmp/sdl3-image-test.png");
+    ASSERT((SDL.SurfaceWidth(surface) = 2) & (SDL.SurfaceHeight(surface) = 2));
+
+    SDL.LockSurface(surface, handle, pitch);
+    SDL.GetPixels(handle, 0, r, g, b, a);
+    ASSERT((r = 12) & (g = 34) & (b = 56) & (a = 255));
+    SDL.UnlockSurface(surface);
+
+    SDLImage.SaveJPEG(surface, "/tmp/sdl3-image-test.jpg", 90);
+    SDL.Destroy(surface);
+    surface := SDLImage.Load("/tmp/sdl3-image-test.jpg");
+    ASSERT((SDL.SurfaceWidth(surface) = 2) & (SDL.SurfaceHeight(surface) = 2));
+    SDL.Destroy(surface);
+
+    empty[0] := "x";
+    ASSERT(SDL3Image.IsFormat(empty, 1, "png") = FALSE);
+    Out.String("image ok"); Out.Ln
+  END ImageTest.

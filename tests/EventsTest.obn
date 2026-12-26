@@ -1,0 +1,82 @@
+MODULE EventsTest;
+
+  IMPORT SDL, Out;
+
+  VAR event: SDL.Event; window, renderer: SDL.Object;
+
+  PROCEDURE NextEvent*(eventType: INTEGER): SDL.Event;
+    VAR current, result: SDL.Event; attempts: INTEGER;
+  BEGIN
+    attempts := 0; result := NIL;
+    WHILE (attempts < 100) & (result = NIL) DO
+      current := NIL;
+      SDL.PollEvent(current);
+      IF (current # NIL) & (current.type = eventType) THEN
+        result := current
+      END;
+      INC(attempts)
+    END;
+    RETURN result
+  END NextEvent;
+
+  BEGIN
+    SDL.Init(SDL.InitVideo + SDL.InitEvents);
+    SDL.NewWindowAndRenderer("events", 64, 48, {}, window, renderer);
+    ASSERT(SDL.WindowID(window) > 0);
+
+    NEW(event);
+    event.type := SDL.EventMouseMotion;
+    event.windowID := SDL.WindowID(window);
+    event.x := 10.5; event.y := 20.25;
+    event.xrel := 1.5; event.yrel := 2.25;
+    SDL.PushEvent(event);
+    event := NextEvent(SDL.EventMouseMotion);
+    ASSERT(event # NIL);
+    ASSERT(event.x = 10.5);
+    ASSERT(event.y = 20.25);
+    SDL.ConvertEventToRenderCoordinates(renderer, event);
+
+    NEW(event);
+    event.type := SDL.EventMouseButtonDown;
+    event.windowID := SDL.WindowID(window);
+    event.button := SDL.ButtonLeft;
+    event.x := 3.0; event.y := 4.0;
+    event.down := TRUE; event.clicks := 2;
+    SDL.PushEvent(event);
+    event := NextEvent(SDL.EventMouseButtonDown);
+    ASSERT((event # NIL) & (event.type = SDL.EventMouseButtonDown) &
+           (event.button = SDL.ButtonLeft) & event.down & (event.clicks = 2));
+
+    NEW(event);
+    event.type := SDL.EventMouseWheel;
+    event.windowID := SDL.WindowID(window);
+    event.x := 1.0; event.y := -2.0;
+    SDL.PushEvent(event);
+    event := NextEvent(SDL.EventMouseWheel);
+    ASSERT((event # NIL) & (event.type = SDL.EventMouseWheel) & (event.y = -2.0));
+
+    NEW(event);
+    event.type := SDL.EventWindowResized;
+    event.windowID := SDL.WindowID(window);
+    event.data1 := 80; event.data2 := 60;
+    SDL.PushEvent(event);
+    event := NextEvent(SDL.EventWindowResized);
+    ASSERT((event # NIL) & (event.type = SDL.EventWindowResized) &
+           (event.data1 = 80) & (event.data2 = 60));
+
+    SDL.SetWindowSize(window, 90, 70);
+    SDL.WindowSize(window, event.data1, event.data2);
+    ASSERT((event.data1 = 90) & (event.data2 = 70));
+
+    SDL.StartTextInput(window);
+    ASSERT(SDL.TextInputActive(window));
+    SDL.SetTextInputArea(window, 0, 0, 100, 20, 10);
+    SDL.StopTextInput(window);
+    ASSERT(~SDL.TextInputActive(window));
+
+    SDL.Destroy(renderer);
+    SDL.Destroy(window);
+    SDL.FlushEvents;
+    SDL.Quit;
+    Out.String("events ok"); Out.Ln
+  END EventsTest.

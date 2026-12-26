@@ -1,0 +1,58 @@
+MODULE TTFTest;
+
+  IMPORT SDL, SDLTTF, Out;
+
+  VAR font, surface: SDL.Object; fg, bg: SDL.Color;
+      w, h, measuredWidth, measuredLength: INTEGER;
+
+  BEGIN
+    SDL.Init(SDL.InitVideo + SDL.InitEvents);
+    SDLTTF.Init;
+    fg.r := 255; fg.g := 255; fg.b := 255; fg.a := 255;
+    bg.r := 0; bg.g := 0; bg.b := 0; bg.a := 255;
+
+    font := SDLTTF.OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16.0);
+    ASSERT(SDLTTF.GetFontSize(font) = 16.0);
+    SDLTTF.SetFontStyle(font, SDLTTF.StyleBold);
+    ASSERT(SDLTTF.GetFontStyle(font) = SDLTTF.StyleBold);
+    SDLTTF.SetFontOutline(font, 1);
+    ASSERT(SDLTTF.GetFontOutline(font) = 1);
+    SDLTTF.SetFontHinting(font, SDLTTF.HintingLight);
+    ASSERT(SDLTTF.GetFontHinting(font) = SDLTTF.HintingLight);
+    SDLTTF.SetFontKerning(font, FALSE);
+    ASSERT(~SDLTTF.GetFontKerning(font));
+    SDLTTF.SetFontKerning(font, TRUE);
+    ASSERT(SDLTTF.GetFontSDF(font) = FALSE);
+
+    SDLTTF.GetStringSize(font, "Hello", 5, w, h);
+    ASSERT((w > 0) & (h > 0));
+    SDLTTF.GetStringSizeWrapped(font, "Hello world", 11, 60, w, h);
+    ASSERT((w > 0) & (h > 0));
+    SDLTTF.MeasureString(font, "Hello world", 11, 60, measuredWidth, measuredLength);
+    ASSERT((measuredWidth > 0) & (measuredLength > 0) & (measuredLength <= 11));
+
+    surface := SDLTTF.RenderTextSolid(font, "Hello", 5, fg);
+    ASSERT((SDL.SurfaceWidth(surface) > 0) & (SDL.SurfaceHeight(surface) > 0));
+    SDL.Destroy(surface);
+    surface := SDLTTF.RenderTextShaded(font, "Hello", 5, fg, bg);
+    ASSERT((SDL.SurfaceWidth(surface) > 0) & (SDL.SurfaceHeight(surface) > 0));
+    SDL.Destroy(surface);
+    surface := SDLTTF.RenderTextBlended(font, "Hello", 5, fg);
+    ASSERT((SDL.SurfaceWidth(surface) > 0) & (SDL.SurfaceHeight(surface) > 0));
+    SDL.Destroy(surface);
+    surface := SDLTTF.RenderTextLCD(font, "Hello", 5, fg, bg);
+    ASSERT((SDL.SurfaceWidth(surface) > 0) & (SDL.SurfaceHeight(surface) > 0));
+    SDL.Destroy(surface);
+    surface := SDLTTF.RenderTextWrapped(font, "Hello world", 11, 40,
+                                        SDLTTF.RenderBlended, fg, bg);
+    ASSERT((SDL.SurfaceWidth(surface) > 0) & (SDL.SurfaceHeight(surface) > 0));
+    SDL.Destroy(surface);
+    surface := SDLTTF.RenderGlyphBlended(font, 65, fg);
+    ASSERT((SDL.SurfaceWidth(surface) > 0) & (SDL.SurfaceHeight(surface) > 0));
+    SDL.Destroy(surface);
+
+    SDLTTF.CloseFont(font);
+    SDLTTF.Quit;
+    SDL.Quit;
+    Out.String("ttf ok"); Out.Ln
+  END TTFTest.

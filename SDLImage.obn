@@ -1,0 +1,69 @@
+MODULE SDLImage;
+
+  IMPORT SDL, SDL3Image;
+
+  PROCEDURE Load*(file: ARRAY OF CHAR): SDL.Object;
+    VAR ok: BOOLEAN; surface: SDL.Object;
+  BEGIN
+    surface := SDL3Image.Load(file, ok);
+    ASSERT(ok & (surface # NIL));
+    RETURN surface
+  END Load;
+
+  PROCEDURE LoadFromMemory*(VAR data: ARRAY OF CHAR; length: INTEGER): SDL.Object;
+    VAR ok: BOOLEAN; surface: SDL.Object;
+  BEGIN
+    ASSERT((length >= 0) & (length <= LEN(data)));
+    surface := SDL3Image.LoadFromMemory(data, length, ok);
+    ASSERT(ok & (surface # NIL));
+    RETURN surface
+  END LoadFromMemory;
+
+  PROCEDURE LoadTexture*(renderer: SDL.Object; file: ARRAY OF CHAR): SDL.Object;
+    VAR ok: BOOLEAN; texture: SDL.Object;
+  BEGIN
+    ASSERT(renderer # NIL);
+    texture := SDL3Image.LoadTexture(renderer, file, ok);
+    ASSERT(ok & (texture # NIL));
+    RETURN texture
+  END LoadTexture;
+
+  PROCEDURE LoadFromMemoryIO*(VAR data: ARRAY OF CHAR; length: INTEGER;
+                              typeName: ARRAY OF CHAR): SDL.Object;
+    VAR ok: BOOLEAN; surface: SDL.Object;
+  BEGIN
+    ASSERT((length >= 0) & (length <= LEN(data)));
+    surface := SDL3Image.LoadFromMemoryIO(data, length, typeName, ok);
+    ASSERT(ok & (surface # NIL));
+    RETURN surface
+  END LoadFromMemoryIO;
+
+  PROCEDURE LoadTextureFromMemory*(renderer: SDL.Object;
+                                   VAR data: ARRAY OF CHAR; length: INTEGER;
+                                   typeName: ARRAY OF CHAR): SDL.Object;
+    VAR ok: BOOLEAN; texture: SDL.Object;
+  BEGIN
+    ASSERT((renderer # NIL) & (length >= 0) & (length <= LEN(data)));
+    texture := SDL3Image.LoadTextureFromMemory(renderer, data, length,
+                                               typeName, ok);
+    ASSERT(ok & (texture # NIL));
+    RETURN texture
+  END LoadTextureFromMemory;
+
+  PROCEDURE SavePNG*(surface: SDL.Object; file: ARRAY OF CHAR);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(surface # NIL);
+    SDL3Image.SavePNG(surface, file, ok);
+    ASSERT(ok)
+  END SavePNG;
+
+  PROCEDURE SaveJPEG*(surface: SDL.Object; file: ARRAY OF CHAR; quality: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((surface # NIL) & (quality >= 0) & (quality <= 100));
+    SDL3Image.SaveJPEG(surface, file, quality, ok);
+    ASSERT(ok)
+  END SaveJPEG;
+
+END SDLImage.

@@ -1,0 +1,65 @@
+MODULE SDLDemo;
+
+  IMPORT SDL, SDLTTF, Out;
+
+  VAR window, renderer, font, textSurface, textTexture: SDL.Object;
+      event: SDL.Event; running: BOOLEAN;
+      fg: SDL.Color;
+
+  BEGIN
+    SDL.Init(SDL.InitVideo + SDL.InitEvents);
+    SDLTTF.Init;
+    SDL.NewWindowAndRenderer("Oberon-07 + SDL3 demo", 800, 500,
+                             SDL.WindowResizable, window, renderer);
+    SDL.SetRenderVSync(renderer, 1);
+    SDL.SetRenderLogicalPresentation(renderer, 800, 500,
+                                     SDL.LogicalPresentationLetterbox);
+
+    fg.r := 255; fg.g := 255; fg.b := 255; fg.a := 255;
+
+    font := SDLTTF.OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                            16.0);
+    textSurface := SDLTTF.RenderTextBlended(font, "SDL3 + SDL3_ttf on Oberon-07",
+                                            28, fg);
+    textTexture := SDL.NewTextureFromSurface(renderer, textSurface);
+    SDL.Destroy(textSurface);
+
+    SDL.SetRenderDrawBlendMode(renderer, SDL.BlendModeBlend);
+    running := TRUE;
+    WHILE running DO
+      event := NIL;
+      SDL.PollEvent(event);
+      WHILE event # NIL DO
+        IF event.type = SDL.EventQuit THEN
+          running := FALSE
+        ELSIF event.type = SDL.EventKeyDown THEN
+          IF (event.key = SDL.KeyEscape) OR (event.key = SDL.KeyQ) THEN
+            running := FALSE
+          END
+        ELSIF event.type = SDL.EventWindowCloseRequested THEN
+          running := FALSE
+        END;
+        event := NIL;
+        SDL.PollEvent(event)
+      END;
+
+      SDL.SetRenderDrawColor(renderer, 20, 28, 48, 255);
+      SDL.RenderClear(renderer);
+
+      SDL.SetRenderDrawColor(renderer, 50, 130, 210, 255);
+      SDL.RenderFillRect(renderer, 80.0, 120.0, 220.0, 120.0);
+      SDL.SetRenderDrawColor(renderer, 240, 180, 60, 255);
+      SDL.RenderRect(renderer, 100.0, 140.0, 180.0, 80.0);
+      SDL.RenderTextureFull(renderer, textTexture, 80.0, 300.0, 520.0, 64.0);
+      SDL.RenderPresent(renderer);
+      SDL.Delay(16)
+    END;
+
+    SDL.Destroy(textTexture);
+    SDLTTF.CloseFont(font);
+    SDL.Destroy(renderer);
+    SDL.Destroy(window);
+    SDLTTF.Quit;
+    SDL.Quit;
+    Out.String("demo finished"); Out.Ln
+  END SDLDemo.

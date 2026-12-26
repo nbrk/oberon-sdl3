@@ -1,0 +1,274 @@
+MODULE SDLTTF;
+
+  IMPORT SDL, SDL3TTF;
+
+  CONST
+    StyleNormal* = SDL3TTF.StyleNormal;
+    StyleBold* = SDL3TTF.StyleBold;
+    StyleItalic* = SDL3TTF.StyleItalic;
+    StyleUnderline* = SDL3TTF.StyleUnderline;
+    StyleStrikethrough* = SDL3TTF.StyleStrikethrough;
+
+    HintingInvalid* = SDL3TTF.HintingInvalid;
+    HintingNormal* = SDL3TTF.HintingNormal;
+    HintingLight* = SDL3TTF.HintingLight;
+    HintingMono* = SDL3TTF.HintingMono;
+    HintingNone* = SDL3TTF.HintingNone;
+    HintingLightSubpixel* = SDL3TTF.HintingLightSubpixel;
+    HintingSubpixel* = SDL3TTF.HintingSubpixel;
+
+    DirectionLeftToRight* = SDL3TTF.DirectionLeftToRight;
+    DirectionRightToLeft* = SDL3TTF.DirectionRightToLeft;
+    DirectionTopToBottom* = SDL3TTF.DirectionTopToBottom;
+    DirectionBottomToTop* = SDL3TTF.DirectionBottomToTop;
+
+    RenderSolid* = SDL3TTF.RenderSolid;
+    RenderShaded* = SDL3TTF.RenderShaded;
+    RenderBlended* = SDL3TTF.RenderBlended;
+    RenderLCD* = SDL3TTF.RenderLCD;
+
+  TYPE
+    Style* = SDL3TTF.Style;
+
+  PROCEDURE Init*;
+    VAR ok: BOOLEAN;
+  BEGIN
+    SDL3TTF.Init(ok);
+    ASSERT(ok)
+  END Init;
+
+  PROCEDURE Quit*;
+  BEGIN
+    SDL3TTF.Quit
+  END Quit;
+
+  PROCEDURE OpenFont*(file: ARRAY OF CHAR; size: REAL): SDL.Object;
+    VAR ok: BOOLEAN; font: SDL.Object;
+  BEGIN
+    ASSERT(size > 0.0);
+    font := SDL3TTF.OpenFont(file, size, ok);
+    ASSERT(ok & (font # NIL));
+    RETURN font
+  END OpenFont;
+
+  PROCEDURE CloseFont*(font: SDL.Object);
+  BEGIN
+    SDL3TTF.CloseFont(font)
+  END CloseFont;
+
+  PROCEDURE SetFontSize*(font: SDL.Object; size: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((font # NIL) & (size > 0.0));
+    SDL3TTF.SetFontSize(font, size, ok);
+    ASSERT(ok)
+  END SetFontSize;
+
+  PROCEDURE GetFontSize*(font: SDL.Object): REAL;
+  BEGIN
+    ASSERT(font # NIL);
+    RETURN SDL3TTF.GetFontSize(font)
+  END GetFontSize;
+
+  PROCEDURE SetFontStyle*(font: SDL.Object; style: Style);
+  BEGIN
+    ASSERT(font # NIL);
+    SDL3TTF.SetFontStyle(font, style)
+  END SetFontStyle;
+
+  PROCEDURE GetFontStyle*(font: SDL.Object): Style;
+  BEGIN
+    ASSERT(font # NIL);
+    RETURN SDL3TTF.GetFontStyle(font)
+  END GetFontStyle;
+
+  PROCEDURE SetFontOutline*(font: SDL.Object; outline: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((font # NIL) & (outline >= 0));
+    SDL3TTF.SetFontOutline(font, outline, ok);
+    ASSERT(ok)
+  END SetFontOutline;
+
+  PROCEDURE GetFontOutline*(font: SDL.Object): INTEGER;
+  BEGIN
+    ASSERT(font # NIL);
+    RETURN SDL3TTF.GetFontOutline(font)
+  END GetFontOutline;
+
+  PROCEDURE SetFontHinting*(font: SDL.Object; hinting: INTEGER);
+  BEGIN
+    ASSERT(font # NIL);
+    SDL3TTF.SetFontHinting(font, hinting)
+  END SetFontHinting;
+
+  PROCEDURE GetFontHinting*(font: SDL.Object): INTEGER;
+  BEGIN
+    ASSERT(font # NIL);
+    RETURN SDL3TTF.GetFontHinting(font)
+  END GetFontHinting;
+
+  PROCEDURE SetFontSDF*(font: SDL.Object; enabled: BOOLEAN);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(font # NIL);
+    SDL3TTF.SetFontSDF(font, enabled, ok);
+    ASSERT(ok)
+  END SetFontSDF;
+
+  PROCEDURE GetFontSDF*(font: SDL.Object): BOOLEAN;
+  BEGIN
+    ASSERT(font # NIL);
+    RETURN SDL3TTF.GetFontSDF(font)
+  END GetFontSDF;
+
+  PROCEDURE SetFontLineSkip*(font: SDL.Object; lineSkip: INTEGER);
+  BEGIN
+    ASSERT((font # NIL) & (lineSkip >= 0));
+    SDL3TTF.SetFontLineSkip(font, lineSkip)
+  END SetFontLineSkip;
+
+  PROCEDURE GetFontLineSkip*(font: SDL.Object): INTEGER;
+  BEGIN
+    ASSERT(font # NIL);
+    RETURN SDL3TTF.GetFontLineSkip(font)
+  END GetFontLineSkip;
+
+  PROCEDURE SetFontKerning*(font: SDL.Object; enabled: BOOLEAN);
+  BEGIN
+    ASSERT(font # NIL);
+    SDL3TTF.SetFontKerning(font, enabled)
+  END SetFontKerning;
+
+  PROCEDURE GetFontKerning*(font: SDL.Object): BOOLEAN;
+  BEGIN
+    ASSERT(font # NIL);
+    RETURN SDL3TTF.GetFontKerning(font)
+  END GetFontKerning;
+
+  PROCEDURE GetFontHeight*(font: SDL.Object): INTEGER;
+  BEGIN
+    ASSERT(font # NIL);
+    RETURN SDL3TTF.GetFontHeight(font)
+  END GetFontHeight;
+
+  PROCEDURE GetFontAscent*(font: SDL.Object): INTEGER;
+  BEGIN
+    ASSERT(font # NIL);
+    RETURN SDL3TTF.GetFontAscent(font)
+  END GetFontAscent;
+
+  PROCEDURE GetFontDescent*(font: SDL.Object): INTEGER;
+  BEGIN
+    ASSERT(font # NIL);
+    RETURN SDL3TTF.GetFontDescent(font)
+  END GetFontDescent;
+
+  PROCEDURE SetFontDirection*(font: SDL.Object; direction: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(font # NIL);
+    SDL3TTF.SetFontDirection(font, direction, ok);
+    ASSERT(ok)
+  END SetFontDirection;
+
+  PROCEDURE GetFontDirection*(font: SDL.Object): INTEGER;
+  BEGIN
+    ASSERT(font # NIL);
+    RETURN SDL3TTF.GetFontDirection(font)
+  END GetFontDirection;
+
+  PROCEDURE GetStringSize*(font: SDL.Object; text: ARRAY OF CHAR;
+                           length: INTEGER; VAR w, h: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((font # NIL) & (length >= 0) & (length <= LEN(text)));
+    SDL3TTF.GetStringSize(font, text, length, w, h, ok);
+    ASSERT(ok)
+  END GetStringSize;
+
+  PROCEDURE GetStringSizeWrapped*(font: SDL.Object; text: ARRAY OF CHAR;
+                                  length, wrapWidth: INTEGER;
+                                  VAR w, h: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((font # NIL) & (length >= 0) & (length <= LEN(text)) &
+           (wrapWidth >= 0));
+    SDL3TTF.GetStringSizeWrapped(font, text, length, wrapWidth, w, h, ok);
+    ASSERT(ok)
+  END GetStringSizeWrapped;
+
+  PROCEDURE MeasureString*(font: SDL.Object; text: ARRAY OF CHAR;
+                           length, maxWidth: INTEGER;
+                           VAR measuredWidth, measuredLength: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((font # NIL) & (length >= 0) & (length <= LEN(text)));
+    SDL3TTF.MeasureString(font, text, length, maxWidth, measuredWidth,
+                          measuredLength, ok);
+    ASSERT(ok)
+  END MeasureString;
+
+  PROCEDURE RenderTextSolid*(font: SDL.Object; text: ARRAY OF CHAR;
+                             length: INTEGER; fg: SDL.Color): SDL.Object;
+    VAR ok: BOOLEAN; surface: SDL.Object;
+  BEGIN
+    ASSERT((font # NIL) & (length >= 0) & (length <= LEN(text)));
+    surface := SDL3TTF.RenderTextSolid(font, text, length, fg, ok);
+    ASSERT(ok & (surface # NIL));
+    RETURN surface
+  END RenderTextSolid;
+
+  PROCEDURE RenderTextBlended*(font: SDL.Object; text: ARRAY OF CHAR;
+                               length: INTEGER; fg: SDL.Color): SDL.Object;
+    VAR ok: BOOLEAN; surface: SDL.Object;
+  BEGIN
+    ASSERT((font # NIL) & (length >= 0) & (length <= LEN(text)));
+    surface := SDL3TTF.RenderTextBlended(font, text, length, fg, ok);
+    ASSERT(ok & (surface # NIL));
+    RETURN surface
+  END RenderTextBlended;
+
+  PROCEDURE RenderTextShaded*(font: SDL.Object; text: ARRAY OF CHAR;
+                              length: INTEGER; fg, bg: SDL.Color): SDL.Object;
+    VAR ok: BOOLEAN; surface: SDL.Object;
+  BEGIN
+    ASSERT((font # NIL) & (length >= 0) & (length <= LEN(text)));
+    surface := SDL3TTF.RenderTextShaded(font, text, length, fg, bg, ok);
+    ASSERT(ok & (surface # NIL));
+    RETURN surface
+  END RenderTextShaded;
+
+  PROCEDURE RenderTextLCD*(font: SDL.Object; text: ARRAY OF CHAR;
+                           length: INTEGER; fg, bg: SDL.Color): SDL.Object;
+    VAR ok: BOOLEAN; surface: SDL.Object;
+  BEGIN
+    ASSERT((font # NIL) & (length >= 0) & (length <= LEN(text)));
+    surface := SDL3TTF.RenderTextLCD(font, text, length, fg, bg, ok);
+    ASSERT(ok & (surface # NIL));
+    RETURN surface
+  END RenderTextLCD;
+
+  PROCEDURE RenderTextWrapped*(font: SDL.Object; text: ARRAY OF CHAR;
+                               length, wrapWidth, mode: INTEGER;
+                               fg, bg: SDL.Color): SDL.Object;
+    VAR ok: BOOLEAN; surface: SDL.Object;
+  BEGIN
+    ASSERT((font # NIL) & (length >= 0) & (length <= LEN(text)));
+    surface := SDL3TTF.RenderTextWrapped(font, text, length, wrapWidth, mode,
+                                         fg, bg, ok);
+    ASSERT(ok & (surface # NIL));
+    RETURN surface
+  END RenderTextWrapped;
+
+  PROCEDURE RenderGlyphBlended*(font: SDL.Object; ch: INTEGER;
+                                fg: SDL.Color): SDL.Object;
+    VAR ok: BOOLEAN; surface: SDL.Object;
+  BEGIN
+    ASSERT(font # NIL);
+    surface := SDL3TTF.RenderGlyphBlended(font, ch, fg, ok);
+    ASSERT(ok & (surface # NIL));
+    RETURN surface
+  END RenderGlyphBlended;
+
+END SDLTTF.

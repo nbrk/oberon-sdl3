@@ -1,0 +1,775 @@
+MODULE SDL;
+
+  IMPORT SDL3;
+
+  CONST
+    InitAudio* = SDL3.InitAudio;
+    InitVideo* = SDL3.InitVideo;
+    InitEvents* = SDL3.InitEvents;
+
+    WindowFullscreen* = SDL3.WindowFullscreen;
+    WindowHidden* = SDL3.WindowHidden;
+    WindowBorderless* = SDL3.WindowBorderless;
+    WindowResizable* = SDL3.WindowResizable;
+    WindowHighPixelDensity* = SDL3.WindowHighPixelDensity;
+    WindowAlwaysOnTop* = SDL3.WindowAlwaysOnTop;
+    WindowTransparent* = SDL3.WindowTransparent;
+
+    EventQuit* = SDL3.EventQuit;
+    EventWindowResized* = SDL3.EventWindowResized;
+    EventWindowPixelSizeChanged* = SDL3.EventWindowPixelSizeChanged;
+    EventWindowCloseRequested* = SDL3.EventWindowCloseRequested;
+    EventWindowDisplayScaleChanged* = SDL3.EventWindowDisplayScaleChanged;
+    EventKeyDown* = SDL3.EventKeyDown;
+    EventKeyUp* = SDL3.EventKeyUp;
+    EventTextInput* = SDL3.EventTextInput;
+    EventMouseMotion* = SDL3.EventMouseMotion;
+    EventMouseButtonDown* = SDL3.EventMouseButtonDown;
+    EventMouseButtonUp* = SDL3.EventMouseButtonUp;
+    EventMouseWheel* = SDL3.EventMouseWheel;
+
+    ButtonLeft* = SDL3.ButtonLeft;
+    ButtonMiddle* = SDL3.ButtonMiddle;
+    ButtonRight* = SDL3.ButtonRight;
+    ButtonX1* = SDL3.ButtonX1;
+    ButtonX2* = SDL3.ButtonX2;
+
+    KeyReturn* = SDL3.KeyReturn;
+    KeyEscape* = SDL3.KeyEscape;
+    KeyBackspace* = SDL3.KeyBackspace;
+    KeyTab* = SDL3.KeyTab;
+    KeySpace* = SDL3.KeySpace;
+    KeyA* = SDL3.KeyA;
+    KeyC* = SDL3.KeyC;
+    KeyQ* = SDL3.KeyQ;
+    KeyV* = SDL3.KeyV;
+    KeyX* = SDL3.KeyX;
+    KeyZ* = SDL3.KeyZ;
+    KeyDelete* = SDL3.KeyDelete;
+    KeyLeft* = SDL3.KeyLeft;
+    KeyRight* = SDL3.KeyRight;
+    KeyUp* = SDL3.KeyUp;
+    KeyDown* = SDL3.KeyDown;
+    KeyHome* = SDL3.KeyHome;
+    KeyEnd* = SDL3.KeyEnd;
+    KeyPageUp* = SDL3.KeyPageUp;
+    KeyPageDown* = SDL3.KeyPageDown;
+    KeyF1* = SDL3.KeyF1;
+    KeyF2* = SDL3.KeyF2;
+    KeyF3* = SDL3.KeyF3;
+    KeyF4* = SDL3.KeyF4;
+    KeyF5* = SDL3.KeyF5;
+    KeyF6* = SDL3.KeyF6;
+    KeyF7* = SDL3.KeyF7;
+    KeyF8* = SDL3.KeyF8;
+    KeyF9* = SDL3.KeyF9;
+    KeyF10* = SDL3.KeyF10;
+    KeyF11* = SDL3.KeyF11;
+    KeyF12* = SDL3.KeyF12;
+    KeyKeypadEnter* = SDL3.KeyKeypadEnter;
+
+    ModCtrl* = SDL3.ModCtrl;
+    ModShift* = SDL3.ModShift;
+    ModAlt* = SDL3.ModAlt;
+    ModGui* = SDL3.ModGui;
+
+    PixelFormatRGBA32* = SDL3.PixelFormatRGBA32;
+    PixelFormatARGB32* = SDL3.PixelFormatARGB32;
+    PixelFormatBGRA32* = SDL3.PixelFormatBGRA32;
+    PixelFormatABGR32* = SDL3.PixelFormatABGR32;
+
+    TextureAccessStatic* = SDL3.TextureAccessStatic;
+    TextureAccessStreaming* = SDL3.TextureAccessStreaming;
+    TextureAccessTarget* = SDL3.TextureAccessTarget;
+
+    BlendModeNone* = SDL3.BlendModeNone;
+    BlendModeBlend* = SDL3.BlendModeBlend;
+    BlendModeAdd* = SDL3.BlendModeAdd;
+    BlendModeMod* = SDL3.BlendModeMod;
+    BlendModeInvalid* = SDL3.BlendModeInvalid;
+
+    FlipNone* = SDL3.FlipNone;
+    FlipHorizontal* = SDL3.FlipHorizontal;
+    FlipVertical* = SDL3.FlipVertical;
+    FlipHorizontalAndVertical* = SDL3.FlipHorizontalAndVertical;
+
+    LogicalPresentationDisabled* = SDL3.LogicalPresentationDisabled;
+    LogicalPresentationStretch* = SDL3.LogicalPresentationStretch;
+    LogicalPresentationLetterbox* = SDL3.LogicalPresentationLetterbox;
+    LogicalPresentationOverscan* = SDL3.LogicalPresentationOverscan;
+    LogicalPresentationIntegerScale* = SDL3.LogicalPresentationIntegerScale;
+
+    ScaleModeNearest* = SDL3.ScaleModeNearest;
+    ScaleModeLinear* = SDL3.ScaleModeLinear;
+    ScaleModeInvalid* = SDL3.ScaleModeInvalid;
+
+    ObjectWindow* = SDL3.ObjectWindow;
+    ObjectRenderer* = SDL3.ObjectRenderer;
+    ObjectTexture* = SDL3.ObjectTexture;
+    ObjectSurface* = SDL3.ObjectSurface;
+    ObjectFont* = SDL3.ObjectFont;
+
+  TYPE
+    Object* = SDL3.Object;
+    Handle* = SDL3.Handle;
+    Event* = SDL3.Event;
+    EventDesc* = SDL3.EventDesc;
+    Rect* = SDL3.Rect;
+    Color* = SDL3.Color;
+
+  PROCEDURE Init*(flags: SET);
+    VAR ok: BOOLEAN;
+  BEGIN
+    SDL3.Init(flags, ok);
+    ASSERT(ok)
+  END Init;
+
+  PROCEDURE Quit*;
+  BEGIN
+    SDL3.Quit
+  END Quit;
+
+  PROCEDURE ErrorText*(VAR buffer: ARRAY OF CHAR);
+  BEGIN
+    SDL3.ErrorText(buffer)
+  END ErrorText;
+
+  PROCEDURE NewWindow*(title: ARRAY OF CHAR; w, h: INTEGER; flags: SET): Object;
+    VAR ok: BOOLEAN; window: Object;
+  BEGIN
+    window := SDL3.NewWindow(title, w, h, flags, ok);
+    ASSERT(ok & (window # NIL));
+    RETURN window
+  END NewWindow;
+
+  PROCEDURE NewWindowAndRenderer*(title: ARRAY OF CHAR; w, h: INTEGER;
+                                  flags: SET; VAR window, renderer: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    SDL3.NewWindowAndRenderer(title, w, h, flags, window, renderer, ok);
+    ASSERT(ok & (window # NIL) & (renderer # NIL))
+  END NewWindowAndRenderer;
+
+  PROCEDURE NewRenderer*(window: Object; name: ARRAY OF CHAR): Object;
+    VAR ok: BOOLEAN; renderer: Object;
+  BEGIN
+    ASSERT(window # NIL);
+    renderer := SDL3.NewRenderer(window, name, ok);
+    ASSERT(ok & (renderer # NIL));
+    RETURN renderer
+  END NewRenderer;
+
+  PROCEDURE NewSoftwareRenderer*(surface: Object): Object;
+    VAR ok: BOOLEAN; renderer: Object;
+  BEGIN
+    ASSERT(surface # NIL);
+    renderer := SDL3.NewSoftwareRenderer(surface, ok);
+    ASSERT(ok & (renderer # NIL));
+    RETURN renderer
+  END NewSoftwareRenderer;
+
+  PROCEDURE Destroy*(object: Object);
+  BEGIN
+    SDL3.Destroy(object)
+  END Destroy;
+
+  PROCEDURE WindowSize*(window: Object; VAR w, h: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.WindowSize(window, w, h, ok);
+    ASSERT(ok)
+  END WindowSize;
+
+  PROCEDURE WindowSizeInPixels*(window: Object; VAR w, h: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.WindowSizeInPixels(window, w, h, ok);
+    ASSERT(ok)
+  END WindowSizeInPixels;
+
+  PROCEDURE WindowID*(window: Object): INTEGER;
+    VAR id: INTEGER;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.WindowID(window, id);
+    RETURN id
+  END WindowID;
+
+  PROCEDURE WindowDisplayScale*(window: Object): REAL;
+  BEGIN
+    ASSERT(window # NIL);
+    RETURN SDL3.WindowDisplayScale(window)
+  END WindowDisplayScale;
+
+  PROCEDURE SetWindowTitle*(window: Object; title: ARRAY OF CHAR);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.SetWindowTitle(window, title, ok);
+    ASSERT(ok)
+  END SetWindowTitle;
+
+  PROCEDURE SetWindowSize*(window: Object; w, h: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((window # NIL) & (w > 0) & (h > 0));
+    SDL3.SetWindowSize(window, w, h, ok);
+    ASSERT(ok)
+  END SetWindowSize;
+
+  PROCEDURE SetWindowResizable*(window: Object; resizable: BOOLEAN);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.SetWindowResizable(window, resizable, ok);
+    ASSERT(ok)
+  END SetWindowResizable;
+
+  PROCEDURE ShowWindow*(window: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.ShowWindow(window, ok);
+    ASSERT(ok)
+  END ShowWindow;
+
+  PROCEDURE HideWindow*(window: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.HideWindow(window, ok);
+    ASSERT(ok)
+  END HideWindow;
+
+  PROCEDURE RaiseWindow*(window: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.RaiseWindow(window, ok);
+    ASSERT(ok)
+  END RaiseWindow;
+
+  PROCEDURE WindowFromEvent*(event: Event): Object;
+    VAR ok: BOOLEAN; window: Object;
+  BEGIN
+    ASSERT(event # NIL);
+    window := SDL3.WindowFromEvent(event, ok);
+    ASSERT(ok & (window # NIL));
+    RETURN window
+  END WindowFromEvent;
+
+  PROCEDURE TextureSize*(texture: Object; VAR w, h: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(texture # NIL);
+    SDL3.TextureSize(texture, w, h, ok);
+    ASSERT(ok)
+  END TextureSize;
+
+  PROCEDURE RenderOutputSize*(renderer: Object; VAR w, h: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.RenderOutputSize(renderer, w, h, ok);
+    ASSERT(ok)
+  END RenderOutputSize;
+
+  PROCEDURE SetRenderTarget*(renderer, texture: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.SetRenderTarget(renderer, texture, ok);
+    ASSERT(ok)
+  END SetRenderTarget;
+
+  PROCEDURE GetRenderTarget*(renderer: Object): Object;
+  BEGIN
+    ASSERT(renderer # NIL);
+    RETURN SDL3.GetRenderTarget(renderer)
+  END GetRenderTarget;
+
+  PROCEDURE RenderClear*(renderer: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.RenderClear(renderer, ok);
+    ASSERT(ok)
+  END RenderClear;
+
+  PROCEDURE RenderPresent*(renderer: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.RenderPresent(renderer, ok);
+    ASSERT(ok)
+  END RenderPresent;
+
+  PROCEDURE SetRenderDrawColor*(renderer: Object; r, g, b, a: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.SetRenderDrawColor(renderer, r, g, b, a, ok);
+    ASSERT(ok)
+  END SetRenderDrawColor;
+
+  PROCEDURE SetRenderDrawColorFloat*(renderer: Object; r, g, b, a: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.SetRenderDrawColorFloat(renderer, r, g, b, a, ok);
+    ASSERT(ok)
+  END SetRenderDrawColorFloat;
+
+  PROCEDURE SetRenderDrawBlendMode*(renderer: Object; mode: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.SetRenderDrawBlendMode(renderer, mode, ok);
+    ASSERT(ok)
+  END SetRenderDrawBlendMode;
+
+  PROCEDURE GetRenderDrawBlendMode*(renderer: Object): INTEGER;
+    VAR ok: BOOLEAN; mode: INTEGER;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.GetRenderDrawBlendMode(renderer, mode, ok);
+    ASSERT(ok);
+    RETURN mode
+  END GetRenderDrawBlendMode;
+
+  PROCEDURE SetRenderViewport*(renderer: Object; x, y, w, h: REAL;
+                               enabled: BOOLEAN);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.SetRenderViewport(renderer, x, y, w, h, enabled, ok);
+    ASSERT(ok)
+  END SetRenderViewport;
+
+  PROCEDURE GetRenderViewport*(renderer: Object; VAR x, y, w, h: REAL;
+                               VAR enabled: BOOLEAN);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.GetRenderViewport(renderer, x, y, w, h, enabled, ok);
+    ASSERT(ok)
+  END GetRenderViewport;
+
+  PROCEDURE SetRenderClipRect*(renderer: Object; x, y, w, h: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.SetRenderClipRect(renderer, x, y, w, h, TRUE, ok);
+    ASSERT(ok)
+  END SetRenderClipRect;
+
+  PROCEDURE SetRenderClipRectEx*(renderer: Object; x, y, w, h: REAL;
+                                 enabled: BOOLEAN);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.SetRenderClipRect(renderer, x, y, w, h, enabled, ok);
+    ASSERT(ok)
+  END SetRenderClipRectEx;
+
+  PROCEDURE GetRenderClipRect*(renderer: Object; VAR x, y, w, h: REAL;
+                               VAR enabled: BOOLEAN);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.GetRenderClipRect(renderer, x, y, w, h, enabled, ok);
+    ASSERT(ok)
+  END GetRenderClipRect;
+
+  PROCEDURE ResetRenderClipRect*(renderer: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.SetRenderClipRect(renderer, 0.0, 0.0, 0.0, 0.0, FALSE, ok);
+    ASSERT(ok)
+  END ResetRenderClipRect;
+
+  PROCEDURE RenderClipEnabled*(renderer: Object): BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    RETURN SDL3.RenderClipEnabled(renderer)
+  END RenderClipEnabled;
+
+  PROCEDURE SetRenderScale*(renderer: Object; x, y: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.SetRenderScale(renderer, x, y, ok);
+    ASSERT(ok)
+  END SetRenderScale;
+
+  PROCEDURE GetRenderScale*(renderer: Object; VAR x, y: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.GetRenderScale(renderer, x, y, ok);
+    ASSERT(ok)
+  END GetRenderScale;
+
+  PROCEDURE SetRenderLogicalPresentation*(renderer: Object; w, h, mode: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.SetRenderLogicalPresentation(renderer, w, h, mode, ok);
+    ASSERT(ok)
+  END SetRenderLogicalPresentation;
+
+  PROCEDURE GetRenderLogicalPresentation*(renderer: Object; VAR w, h, mode: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.GetRenderLogicalPresentation(renderer, w, h, mode, ok);
+    ASSERT(ok)
+  END GetRenderLogicalPresentation;
+
+  PROCEDURE SetRenderVSync*(renderer: Object; vsync: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.SetRenderVSync(renderer, vsync, ok);
+    ASSERT(ok)
+  END SetRenderVSync;
+
+  PROCEDURE GetRenderVSync*(renderer: Object): INTEGER;
+    VAR ok: BOOLEAN; vsync: INTEGER;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.GetRenderVSync(renderer, vsync, ok);
+    ASSERT(ok);
+    RETURN vsync
+  END GetRenderVSync;
+
+  PROCEDURE RenderPoint*(renderer: Object; x, y: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.RenderPoint(renderer, x, y, ok);
+    ASSERT(ok)
+  END RenderPoint;
+
+  PROCEDURE RenderLine*(renderer: Object; x1, y1, x2, y2: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.RenderLine(renderer, x1, y1, x2, y2, ok);
+    ASSERT(ok)
+  END RenderLine;
+
+  PROCEDURE RenderRect*(renderer: Object; x, y, w, h: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.RenderRect(renderer, x, y, w, h, ok);
+    ASSERT(ok)
+  END RenderRect;
+
+  PROCEDURE RenderFillRect*(renderer: Object; x, y, w, h: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.RenderFillRect(renderer, x, y, w, h, ok);
+    ASSERT(ok)
+  END RenderFillRect;
+
+  PROCEDURE RenderDebugText*(renderer: Object; x, y: REAL; text: ARRAY OF CHAR);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.RenderDebugText(renderer, x, y, text, ok);
+    ASSERT(ok)
+  END RenderDebugText;
+
+  PROCEDURE RenderTexture*(renderer, texture: Object;
+                           srcX, srcY, srcW, srcH: REAL;
+                           dstX, dstY, dstW, dstH: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((renderer # NIL) & (texture # NIL));
+    SDL3.RenderTexture(renderer, texture, srcX, srcY, srcW, srcH, TRUE,
+                       dstX, dstY, dstW, dstH, TRUE, ok);
+    ASSERT(ok)
+  END RenderTexture;
+
+  PROCEDURE RenderTextureFull*(renderer, texture: Object;
+                               dstX, dstY, dstW, dstH: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((renderer # NIL) & (texture # NIL));
+    SDL3.RenderTexture(renderer, texture, 0.0, 0.0, 0.0, 0.0, FALSE,
+                       dstX, dstY, dstW, dstH, TRUE, ok);
+    ASSERT(ok)
+  END RenderTextureFull;
+
+  PROCEDURE RenderGeometryRaw*(renderer, texture: Object;
+                               VAR vertices: ARRAY OF REAL;
+                               numVertices, vertexStride: INTEGER;
+                               VAR indices: ARRAY OF INTEGER;
+                               numIndices, indexSize: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(renderer # NIL);
+    SDL3.RenderGeometryRaw(renderer, texture, vertices, numVertices, vertexStride,
+                           indices, numIndices, indexSize, ok);
+    ASSERT(ok)
+  END RenderGeometryRaw;
+
+  PROCEDURE NewTexture*(renderer: Object; format, access, w, h: INTEGER): Object;
+    VAR ok: BOOLEAN; texture: Object;
+  BEGIN
+    ASSERT(renderer # NIL);
+    texture := SDL3.NewTexture(renderer, format, access, w, h, ok);
+    ASSERT(ok & (texture # NIL));
+    RETURN texture
+  END NewTexture;
+
+  PROCEDURE NewTextureFromSurface*(renderer, surface: Object): Object;
+    VAR ok: BOOLEAN; texture: Object;
+  BEGIN
+    ASSERT((renderer # NIL) & (surface # NIL));
+    texture := SDL3.NewTextureFromSurface(renderer, surface, ok);
+    ASSERT(ok & (texture # NIL));
+    RETURN texture
+  END NewTextureFromSurface;
+
+  PROCEDURE UpdateTexture*(texture: Object; x, y, w, h: INTEGER;
+                           VAR pixels: ARRAY OF CHAR; pitch: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(texture # NIL);
+    SDL3.UpdateTexture(texture, x, y, w, h, pixels, pitch, ok);
+    ASSERT(ok)
+  END UpdateTexture;
+
+  PROCEDURE SetTextureBlendMode*(texture: Object; mode: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(texture # NIL);
+    SDL3.SetTextureBlendMode(texture, mode, ok);
+    ASSERT(ok)
+  END SetTextureBlendMode;
+
+  PROCEDURE GetTextureBlendMode*(texture: Object): INTEGER;
+    VAR ok: BOOLEAN; mode: INTEGER;
+  BEGIN
+    ASSERT(texture # NIL);
+    SDL3.GetTextureBlendMode(texture, mode, ok);
+    ASSERT(ok);
+    RETURN mode
+  END GetTextureBlendMode;
+
+  PROCEDURE SetTextureScaleMode*(texture: Object; mode: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(texture # NIL);
+    SDL3.SetTextureScaleMode(texture, mode, ok);
+    ASSERT(ok)
+  END SetTextureScaleMode;
+
+  PROCEDURE GetTextureScaleMode*(texture: Object): INTEGER;
+    VAR ok: BOOLEAN; mode: INTEGER;
+  BEGIN
+    ASSERT(texture # NIL);
+    SDL3.GetTextureScaleMode(texture, mode, ok);
+    ASSERT(ok);
+    RETURN mode
+  END GetTextureScaleMode;
+
+  PROCEDURE NewSurface*(w, h, format: INTEGER): Object;
+    VAR ok: BOOLEAN; surface: Object;
+  BEGIN
+    surface := SDL3.NewSurface(w, h, format, ok);
+    ASSERT(ok & (surface # NIL));
+    RETURN surface
+  END NewSurface;
+
+  PROCEDURE SurfaceWidth*(surface: Object): INTEGER;
+  BEGIN
+    ASSERT(surface # NIL);
+    RETURN SDL3.SurfaceWidth(surface)
+  END SurfaceWidth;
+
+  PROCEDURE SurfaceHeight*(surface: Object): INTEGER;
+  BEGIN
+    ASSERT(surface # NIL);
+    RETURN SDL3.SurfaceHeight(surface)
+  END SurfaceHeight;
+
+  PROCEDURE SurfacePitch*(surface: Object): INTEGER;
+  BEGIN
+    ASSERT(surface # NIL);
+    RETURN SDL3.SurfacePitch(surface)
+  END SurfacePitch;
+
+  PROCEDURE LockSurface*(surface: Object; VAR pixels: Handle; VAR pitch: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(surface # NIL);
+    SDL3.LockSurface(surface, pixels, pitch, ok);
+    ASSERT(ok & (pixels # NIL))
+  END LockSurface;
+
+  PROCEDURE UnlockSurface*(surface: Object);
+  BEGIN
+    ASSERT(surface # NIL);
+    SDL3.UnlockSurface(surface)
+  END UnlockSurface;
+
+  PROCEDURE ConvertSurface*(surface: Object; format: INTEGER): Object;
+    VAR ok: BOOLEAN; converted: Object;
+  BEGIN
+    ASSERT(surface # NIL);
+    converted := SDL3.ConvertSurface(surface, format, ok);
+    ASSERT(ok & (converted # NIL));
+    RETURN converted
+  END ConvertSurface;
+
+  PROCEDURE FlipSurface*(surface: Object; flip: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(surface # NIL);
+    SDL3.FlipSurface(surface, flip, ok);
+    ASSERT(ok)
+  END FlipSurface;
+
+  PROCEDURE SetSurfaceBlendMode*(surface: Object; mode: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(surface # NIL);
+    SDL3.SetSurfaceBlendMode(surface, mode, ok);
+    ASSERT(ok)
+  END SetSurfaceBlendMode;
+
+  PROCEDURE MapSurfaceRGBA*(surface: Object; r, g, b, a: INTEGER): INTEGER;
+  BEGIN
+    ASSERT(surface # NIL);
+    RETURN SDL3.MapSurfaceRGBA(surface, r, g, b, a)
+  END MapSurfaceRGBA;
+
+  PROCEDURE SetPixels*(pixels: Handle; offset: INTEGER; r, g, b, a: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(pixels # NIL);
+    SDL3.SetPixels(pixels, offset, r, g, b, a, ok);
+    ASSERT(ok)
+  END SetPixels;
+
+  PROCEDURE GetPixels*(pixels: Handle; offset: INTEGER;
+                       VAR r, g, b, a: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(pixels # NIL);
+    SDL3.GetPixels(pixels, offset, r, g, b, a, ok);
+    ASSERT(ok)
+  END GetPixels;
+
+  PROCEDURE PollEvent*(VAR event: Event);
+  BEGIN
+    SDL3.PollEvent(event)
+  END PollEvent;
+
+  PROCEDURE ConvertEventToRenderCoordinates*(renderer: Object; event: Event);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((renderer # NIL) & (event # NIL));
+    SDL3.ConvertEventToRenderCoordinates(renderer, event, ok);
+    ASSERT(ok)
+  END ConvertEventToRenderCoordinates;
+
+  PROCEDURE StartTextInput*(window: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.StartTextInput(window, ok);
+    ASSERT(ok)
+  END StartTextInput;
+
+  PROCEDURE StopTextInput*(window: Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.StopTextInput(window, ok);
+    ASSERT(ok)
+  END StopTextInput;
+
+  PROCEDURE TextInputActive*(window: Object): BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    RETURN SDL3.TextInputActive(window)
+  END TextInputActive;
+
+  PROCEDURE SetTextInputArea*(window: Object; x, y, w, h, cursor: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(window # NIL);
+    SDL3.SetTextInputArea(window, x, y, w, h, cursor, ok);
+    ASSERT(ok)
+  END SetTextInputArea;
+
+  PROCEDURE ShowCursor*;
+  BEGIN
+    SDL3.ShowCursor
+  END ShowCursor;
+
+  PROCEDURE HideCursor*;
+  BEGIN
+    SDL3.HideCursor
+  END HideCursor;
+
+  PROCEDURE PushEvent*(event: Event);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(event # NIL);
+    SDL3.PushEvent(event, ok);
+    ASSERT(ok)
+  END PushEvent;
+
+  PROCEDURE FlushEvents*;
+  BEGIN
+    SDL3.FlushEvents
+  END FlushEvents;
+
+  PROCEDURE GetTicks*(): INTEGER;
+  BEGIN
+    RETURN SDL3.GetTicks()
+  END GetTicks;
+
+  PROCEDURE Delay*(ms: INTEGER);
+  BEGIN
+    ASSERT(ms >= 0);
+    SDL3.Delay(ms)
+  END Delay;
+
+  PROCEDURE ClipboardText*(VAR buffer: ARRAY OF CHAR);
+    VAR ok: BOOLEAN;
+  BEGIN
+    SDL3.ClipboardText(buffer, ok);
+    ASSERT(ok)
+  END ClipboardText;
+
+  PROCEDURE SetClipboardText*(text: ARRAY OF CHAR);
+    VAR ok: BOOLEAN;
+  BEGIN
+    SDL3.SetClipboardText(text, ok);
+    ASSERT(ok)
+  END SetClipboardText;
+
+  PROCEDURE RawHandle*(object: Object): Handle;
+  BEGIN
+    ASSERT(object # NIL);
+    RETURN SDL3.RawHandle(object)
+  END RawHandle;
+
+  PROCEDURE SetPixelsRGBA*(pixels: Handle; offset, r, g, b, a: INTEGER);
+  BEGIN
+    ASSERT(pixels # NIL);
+    SetPixels(pixels, offset, r, g, b, a)
+  END SetPixelsRGBA;
+
+END SDL.

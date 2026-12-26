@@ -1,0 +1,102 @@
+MODULE LowLevel;
+
+  IMPORT SDL3, Out;
+
+  VAR ok: BOOLEAN; renderer, surface, texture: SDL3.Object;
+      event: SDL3.Event; pixels: SDL3.Handle; pitch, r, g, b, a, w, h: INTEGER;
+      vertices: ARRAY 48 OF REAL;
+      indices: ARRAY 6 OF INTEGER;
+
+  BEGIN
+    SDL3.Init(SDL3.InitVideo + SDL3.InitEvents, ok); ASSERT(ok);
+
+    surface := SDL3.NewSurface(16, 16, SDL3.PixelFormatRGBA32, ok);
+    ASSERT(ok & (surface # NIL));
+    SDL3.LockSurface(surface, pixels, pitch, ok); ASSERT(ok);
+    SDL3.SetPixels(pixels, 0, 10, 20, 30, 40, ok); ASSERT(ok);
+    SDL3.GetPixels(pixels, 0, r, g, b, a, ok); ASSERT(ok);
+    ASSERT((r = 10) & (g = 20) & (b = 30) & (a = 40));
+    SDL3.UnlockSurface(surface);
+
+    renderer := SDL3.NewSoftwareRenderer(surface, ok); ASSERT(ok);
+    SDL3.RenderOutputSize(renderer, w, h, ok); ASSERT(ok & (w = 16) & (h = 16));
+
+    SDL3.SetRenderDrawColor(renderer, 1, 2, 3, 255, ok); ASSERT(ok);
+    SDL3.RenderClear(renderer, ok); ASSERT(ok);
+    SDL3.SetRenderDrawBlendMode(renderer, SDL3.BlendModeBlend, ok); ASSERT(ok);
+    SDL3.GetRenderDrawBlendMode(renderer, r, ok); ASSERT(ok & (r = SDL3.BlendModeBlend));
+    SDL3.SetRenderClipRect(renderer, 0.0, 0.0, 8.0, 8.0, TRUE, ok); ASSERT(ok);
+    ASSERT(SDL3.RenderClipEnabled(renderer));
+    SDL3.RenderFillRect(renderer, 0.0, 0.0, 4.0, 4.0, ok); ASSERT(ok);
+    SDL3.SetRenderScale(renderer, 1.0, 1.0, ok); ASSERT(ok);
+    SDL3.SetRenderLogicalPresentation(renderer, 16, 16,
+                                      SDL3.LogicalPresentationLetterbox, ok);
+    ASSERT(ok);
+
+    texture := SDL3.NewTexture(renderer, SDL3.PixelFormatARGB8888,
+                               SDL3.TextureAccessTarget, 8, 8, ok);
+    ASSERT(ok);
+    SDL3.SetRenderTarget(renderer, texture, ok); ASSERT(ok);
+    SDL3.SetRenderTarget(renderer, NIL, ok); ASSERT(ok);
+
+    vertices[0] := 0.0; vertices[1] := 0.0;
+    vertices[2] := 0.0; vertices[3] := 0.0;
+    vertices[4] := 1.0; vertices[5] := 1.0;
+    vertices[6] := 1.0; vertices[7] := 1.0;
+    vertices[8] := 4.0; vertices[9] := 0.0;
+    vertices[10] := 1.0; vertices[11] := 0.0;
+    vertices[12] := 1.0; vertices[13] := 1.0;
+    vertices[14] := 1.0; vertices[15] := 1.0;
+    vertices[16] := 4.0; vertices[17] := 4.0;
+    vertices[18] := 1.0; vertices[19] := 1.0;
+    vertices[20] := 1.0; vertices[21] := 1.0;
+    vertices[22] := 1.0; vertices[23] := 1.0;
+    vertices[24] := 0.0; vertices[25] := 4.0;
+    vertices[26] := 0.0; vertices[27] := 1.0;
+    vertices[28] := 1.0; vertices[29] := 1.0;
+    vertices[30] := 1.0; vertices[31] := 1.0;
+    indices[0] := 0; indices[1] := 1; indices[2] := 2;
+    indices[3] := 0; indices[4] := 2; indices[5] := 3;
+    SDL3.RenderGeometryRaw(renderer, NIL, vertices, 4, 0,
+                           indices, 6, 2, ok);
+    ASSERT(ok);
+    SDL3.RenderPresent(renderer, ok);
+    ASSERT(ok);
+
+    SDL3.Destroy(texture);
+    SDL3.Destroy(renderer);
+    SDL3.LockSurface(surface, pixels, pitch, ok);
+    ASSERT(ok);
+    SDL3.GetPixels(pixels, pitch + 4, r, g, b, a, ok);
+    ASSERT(ok & (r = 255) & (g = 255) & (b = 255));
+    SDL3.UnlockSurface(surface);
+    SDL3.Destroy(surface);
+    SDL3.Destroy(texture);
+
+    SDL3.FlushEvents;
+    event := NIL; SDL3.PollEvent(event);
+    ASSERT(event = NIL);
+
+    NEW(event);
+    event.type := SDL3.EventKeyDown;
+    event.key := SDL3.KeyA;
+    event.modifiers := SDL3.ModCtrl;
+    event.down := TRUE;
+    SDL3.PushEvent(event, ok); ASSERT(ok);
+    event := NIL; SDL3.PollEvent(event);
+    ASSERT((event # NIL) & (event.type = SDL3.EventKeyDown) &
+           (event.key = SDL3.KeyA) & event.down);
+
+    NEW(event);
+    event.type := SDL3.EventTextInput;
+    event.text[0] := "Z";
+    event.textLen := 1;
+    SDL3.PushEvent(event, ok); ASSERT(ok);
+    event := NIL; SDL3.PollEvent(event);
+    ASSERT((event # NIL) & (event.type = SDL3.EventTextInput) &
+           (event.text[0] = "Z") & (event.text[1] = 0X));
+
+    SDL3.FlushEvents;
+    SDL3.Quit;
+    Out.String("low level ok"); Out.Ln
+  END LowLevel.
