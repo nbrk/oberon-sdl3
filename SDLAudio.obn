@@ -1,0 +1,256 @@
+MODULE SDLAudio;
+
+  IMPORT SDL, SDL3Audio;
+
+  CONST
+    FormatUnknown* = SDL3Audio.FormatUnknown;
+    FormatU8* = SDL3Audio.FormatU8;
+    FormatS8* = SDL3Audio.FormatS8;
+    FormatS16* = SDL3Audio.FormatS16;
+    FormatS16LE* = SDL3Audio.FormatS16LE;
+    FormatS16BE* = SDL3Audio.FormatS16BE;
+    FormatS32* = SDL3Audio.FormatS32;
+    FormatS32LE* = SDL3Audio.FormatS32LE;
+    FormatS32BE* = SDL3Audio.FormatS32BE;
+    FormatF32* = SDL3Audio.FormatF32;
+    FormatF32LE* = SDL3Audio.FormatF32LE;
+    FormatF32BE* = SDL3Audio.FormatF32BE;
+
+  TYPE
+    Spec* = SDL3Audio.Spec;
+
+  PROCEDURE Init*;
+    VAR ok: BOOLEAN;
+  BEGIN
+    SDL3Audio.Init(ok);
+    ASSERT(ok)
+  END Init;
+
+  PROCEDURE Quit*;
+  BEGIN
+    SDL3Audio.Quit
+  END Quit;
+
+  PROCEDURE GetDeviceFormat*(VAR spec: Spec);
+    VAR ok: BOOLEAN;
+  BEGIN
+    SDL3Audio.GetDeviceFormat(spec, ok);
+    ASSERT(ok)
+  END GetDeviceFormat;
+
+  PROCEDURE LoadWAV*(file: ARRAY OF CHAR; VAR spec: Spec): SDL.Object;
+    VAR ok: BOOLEAN; sound: SDL.Object;
+  BEGIN
+    sound := SDL3Audio.LoadWAV(file, spec, ok);
+    ASSERT(ok & (sound # NIL));
+    RETURN sound
+  END LoadWAV;
+
+  PROCEDURE LoadWAVFromMemory*(VAR data: ARRAY OF CHAR; length: INTEGER;
+                               VAR spec: Spec): SDL.Object;
+    VAR ok: BOOLEAN; sound: SDL.Object;
+  BEGIN
+    ASSERT((length >= 0) & (length <= LEN(data)));
+    sound := SDL3Audio.LoadWAVFromMemory(data, length, spec, ok);
+    ASSERT(ok & (sound # NIL));
+    RETURN sound
+  END LoadWAVFromMemory;
+
+  PROCEDURE CloseSound*(sound: SDL.Object);
+  BEGIN
+    SDL3Audio.CloseSound(sound)
+  END CloseSound;
+
+  PROCEDURE SoundDurationMs*(sound: SDL.Object): INTEGER;
+  BEGIN
+    ASSERT(sound # NIL);
+    RETURN SDL3Audio.SoundDurationMs(sound)
+  END SoundDurationMs;
+
+  PROCEDURE SoundFormat*(sound: SDL.Object; VAR spec: Spec);
+  BEGIN
+    ASSERT(sound # NIL);
+    SDL3Audio.SoundFormat(sound, spec)
+  END SoundFormat;
+
+  PROCEDURE OpenStream*(spec: Spec): SDL.Object;
+    VAR ok: BOOLEAN; stream: SDL.Object;
+  BEGIN
+    ASSERT((spec.format # FormatUnknown) & (spec.channels > 0) & (spec.freq > 0));
+    stream := SDL3Audio.OpenStream(spec, ok);
+    ASSERT(ok & (stream # NIL));
+    RETURN stream
+  END OpenStream;
+
+  PROCEDURE CloseStream*(stream: SDL.Object);
+  BEGIN
+    SDL3Audio.CloseStream(stream)
+  END CloseStream;
+
+  PROCEDURE PlaySound*(sound: SDL.Object; loops: BOOLEAN;
+                       volume: REAL): SDL.Object;
+    VAR ok: BOOLEAN; stream: SDL.Object;
+  BEGIN
+    ASSERT((sound # NIL) & (volume >= 0.0));
+    stream := SDL3Audio.PlaySound(sound, loops, volume, ok);
+    ASSERT(ok & (stream # NIL));
+    RETURN stream
+  END PlaySound;
+
+  PROCEDURE StopStream*(stream: SDL.Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(stream # NIL);
+    SDL3Audio.StopStream(stream, ok);
+    ASSERT(ok)
+  END StopStream;
+
+  PROCEDURE RestartStream*(stream: SDL.Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(stream # NIL);
+    SDL3Audio.RestartStream(stream, ok);
+    ASSERT(ok)
+  END RestartStream;
+
+  PROCEDURE SetStreamFormat*(stream: SDL.Object; spec: Spec);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((stream # NIL) & (spec.format # FormatUnknown) &
+           (spec.channels > 0) & (spec.freq > 0));
+    SDL3Audio.SetStreamFormat(stream, spec, ok);
+    ASSERT(ok)
+  END SetStreamFormat;
+
+  PROCEDURE GetStreamFormat*(stream: SDL.Object; VAR spec: Spec);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(stream # NIL);
+    SDL3Audio.GetStreamFormat(stream, spec, ok);
+    ASSERT(ok)
+  END GetStreamFormat;
+
+  PROCEDURE PutStreamData*(stream: SDL.Object; VAR data: ARRAY OF CHAR;
+                           length: INTEGER);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((stream # NIL) & (length >= 0) & (length <= LEN(data)));
+    SDL3Audio.PutStreamData(stream, data, length, ok);
+    ASSERT(ok)
+  END PutStreamData;
+
+  PROCEDURE ClearStream*(stream: SDL.Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(stream # NIL);
+    SDL3Audio.ClearStream(stream, ok);
+    ASSERT(ok)
+  END ClearStream;
+
+  PROCEDURE FlushStream*(stream: SDL.Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(stream # NIL);
+    SDL3Audio.FlushStream(stream, ok);
+    ASSERT(ok)
+  END FlushStream;
+
+  PROCEDURE PauseStream*(stream: SDL.Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(stream # NIL);
+    SDL3Audio.PauseStream(stream, ok);
+    ASSERT(ok)
+  END PauseStream;
+
+  PROCEDURE ResumeStream*(stream: SDL.Object);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT(stream # NIL);
+    SDL3Audio.ResumeStream(stream, ok);
+    ASSERT(ok)
+  END ResumeStream;
+
+  PROCEDURE StreamPaused*(stream: SDL.Object): BOOLEAN;
+    VAR ok: BOOLEAN; paused: BOOLEAN;
+  BEGIN
+    ASSERT(stream # NIL);
+    paused := SDL3Audio.StreamPaused(stream, ok);
+    ASSERT(ok);
+    RETURN paused
+  END StreamPaused;
+
+  PROCEDURE StreamPlaying*(stream: SDL.Object): BOOLEAN;
+    VAR ok: BOOLEAN; playing: BOOLEAN;
+  BEGIN
+    ASSERT(stream # NIL);
+    playing := SDL3Audio.StreamPlaying(stream, ok);
+    ASSERT(ok);
+    RETURN playing
+  END StreamPlaying;
+
+  PROCEDURE SetStreamGain*(stream: SDL.Object; gain: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((stream # NIL) & (gain >= 0.0));
+    SDL3Audio.SetStreamGain(stream, gain, ok);
+    ASSERT(ok)
+  END SetStreamGain;
+
+  PROCEDURE GetStreamGain*(stream: SDL.Object): REAL;
+    VAR ok: BOOLEAN; gain: REAL;
+  BEGIN
+    ASSERT(stream # NIL);
+    gain := SDL3Audio.GetStreamGain(stream, ok);
+    ASSERT(ok);
+    RETURN gain
+  END GetStreamGain;
+
+  PROCEDURE SetStreamFrequencyRatio*(stream: SDL.Object; ratio: REAL);
+    VAR ok: BOOLEAN;
+  BEGIN
+    ASSERT((stream # NIL) & (ratio >= 0.01) & (ratio <= 100.0));
+    SDL3Audio.SetStreamFrequencyRatio(stream, ratio, ok);
+    ASSERT(ok)
+  END SetStreamFrequencyRatio;
+
+  PROCEDURE GetStreamFrequencyRatio*(stream: SDL.Object): REAL;
+    VAR ok: BOOLEAN; ratio: REAL;
+  BEGIN
+    ASSERT(stream # NIL);
+    ratio := SDL3Audio.GetStreamFrequencyRatio(stream, ok);
+    ASSERT(ok);
+    RETURN ratio
+  END GetStreamFrequencyRatio;
+
+  PROCEDURE StreamPositionMs*(stream: SDL.Object): INTEGER;
+  BEGIN
+    ASSERT(stream # NIL);
+    RETURN SDL3Audio.StreamPositionMs(stream)
+  END StreamPositionMs;
+
+  PROCEDURE StreamDurationMs*(stream: SDL.Object): INTEGER;
+  BEGIN
+    ASSERT(stream # NIL);
+    RETURN SDL3Audio.StreamDurationMs(stream)
+  END StreamDurationMs;
+
+  PROCEDURE StreamQueuedBytes*(stream: SDL.Object): INTEGER;
+    VAR ok: BOOLEAN; queued: INTEGER;
+  BEGIN
+    ASSERT(stream # NIL);
+    queued := SDL3Audio.GetStreamQueued(stream, ok);
+    ASSERT(ok);
+    RETURN queued
+  END StreamQueuedBytes;
+
+  PROCEDURE StreamAvailableBytes*(stream: SDL.Object): INTEGER;
+    VAR ok: BOOLEAN; available: INTEGER;
+  BEGIN
+    ASSERT(stream # NIL);
+    available := SDL3Audio.GetStreamAvailable(stream, ok);
+    ASSERT(ok);
+    RETURN available
+  END StreamAvailableBytes;
+
+END SDLAudio.

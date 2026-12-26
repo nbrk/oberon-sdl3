@@ -110,6 +110,8 @@ MODULE SDL;
     ObjectSurface* = SDL3.ObjectSurface;
     ObjectFont* = SDL3.ObjectFont;
     ObjectGLContext* = SDL3.ObjectGLContext;
+    ObjectAudioSound* = SDL3.ObjectAudioSound;
+    ObjectAudioStream* = SDL3.ObjectAudioStream;
 
     GLAttrRedSize* = SDL3.GLAttrRedSize;
     GLAttrGreenSize* = SDL3.GLAttrGreenSize;

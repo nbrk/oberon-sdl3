@@ -1,0 +1,162 @@
+MODULE BindingsDemo;
+
+  IMPORT SDL, SDLImage, SDLTTF, SDLAudio, Files, Math, Out;
+
+  CONST
+    WindowW = 800;
+    WindowH = 700;
+    Margin = 60;
+    TextWidth = WindowW - 2 * Margin;
+    TextSize = 24.0;
+    MaxText = 1024;
+    ColorPeriod = 8000.0;
+
+  VAR
+    window, renderer, image, font, textSurface, textTexture: SDL.Object;
+    sound, voice: SDL.Object;
+    audioSpec: SDLAudio.Spec;
+    running, haveTextTexture: BOOLEAN;
+    text: ARRAY MaxText OF CHAR;
+    textLength, imageW, imageH, lastColorTick, now: INTEGER;
+    textTextureW, textTextureH: REAL;
+    fg: SDL.Color;
+    imageDisplayW, imageDisplayH, imageX, imageY, textX, textY: REAL;
+    phase, r, g, b: REAL;
+
+  PROCEDURE ReadTextFile(fileName: ARRAY OF CHAR; VAR buffer: ARRAY OF CHAR;
+                         VAR length: INTEGER);
+    VAR file: Files.File; rider: Files.Rider; byte: BYTE; fileLength: INTEGER;
+  BEGIN
+    file := Files.Old(fileName);
+    ASSERT(file # NIL);
+    fileLength := Files.Length(file);
+    ASSERT((fileLength >= 0) & (fileLength < LEN(buffer)));
+    Files.Set(rider, file, 0);
+    length := 0;
+    WHILE length < fileLength DO
+      Files.Read(rider, byte);
+      buffer[length] := CHR(byte);
+      INC(length)
+    END;
+    WHILE (length > 0) &
+          ((buffer[length - 1] = 0AX) OR (buffer[length - 1] = 0DX)) DO
+      DEC(length)
+    END;
+    buffer[length] := 0X;
+    Files.Close(file)
+  END ReadTextFile;
+
+  PROCEDURE RebuildTextTexture(color: SDL.Color);
+  BEGIN
+    IF haveTextTexture THEN
+      SDL.Destroy(textTexture);
+      haveTextTexture := FALSE
+    END;
+    textSurface := SDLTTF.RenderTextWrapped(font, text, textLength, TextWidth,
+                                            SDLTTF.RenderBlended, color, color);
+    textTexture := SDL.NewTextureFromSurface(renderer, textSurface);
+    SDL.TextureSize(textTexture, textTextureW, textTextureH);
+    SDL.Destroy(textSurface);
+    haveTextTexture := TRUE
+  END RebuildTextTexture;
+
+  PROCEDURE CurrentColor(timestamp: INTEGER);
+  BEGIN
+    phase := 2.0 * Math.pi * FLT(timestamp) / ColorPeriod;
+    r := 0.5 + 0.5 * Math.sin(phase);
+    g := 0.5 + 0.5 * Math.sin(phase + 2.0 * Math.pi / 3.0);
+    b := 0.5 + 0.5 * Math.sin(phase + 4.0 * Math.pi / 3.0);
+    fg.r := FLOOR(40.0 + 215.0 * r + 0.5);
+    fg.g := FLOOR(40.0 + 215.0 * g + 0.5);
+    fg.b := FLOOR(40.0 + 215.0 * b + 0.5);
+    fg.a := 255
+  END CurrentColor;
+
+  PROCEDURE HandleEvents;
+    VAR event: SDL.Event;
+  BEGIN
+    event := NIL;
+    SDL.PollEvent(event);
+    WHILE event # NIL DO
+      IF event.type = SDL.EventQuit THEN
+        running := FALSE
+      ELSIF event.type = SDL.EventKeyDown THEN
+        IF (event.key = SDL.KeyEscape) OR (event.key = SDL.KeyQ) THEN
+          running := FALSE
+        END
+      ELSIF event.type = SDL.EventWindowCloseRequested THEN
+        running := FALSE
+      END;
+      event := NIL;
+      SDL.PollEvent(event)
+    END
+  END HandleEvents;
+
+  BEGIN
+    ReadTextFile("examples/wirth.txt", text, textLength);
+
+    SDL.Init(SDL.InitVideo + SDL.InitEvents + SDL.InitAudio);
+    SDLTTF.Init;
+    SDLAudio.Init;
+    SDL.NewWindowAndRenderer("Oberon-07 + SDL3 bindings demo",
+                             WindowW, WindowH, SDL.WindowResizable,
+                             window, renderer);
+    SDL.SetRenderVSync(renderer, 1);
+    SDL.SetRenderLogicalPresentation(renderer, WindowW, WindowH,
+                                     SDL.LogicalPresentationLetterbox);
+    SDL.SetRenderDrawBlendMode(renderer, SDL.BlendModeBlend);
+
+    image := SDLImage.LoadTexture(renderer, "examples/wirth.png");
+    SDL.TextureSize(image, imageDisplayW, imageDisplayH);
+    imageW := FLOOR(imageDisplayW + 0.5);
+    imageH := FLOOR(imageDisplayH + 0.5);
+    imageDisplayW := FLT(TextWidth);
+    imageDisplayH := FLT(TextWidth) * FLT(imageH) / FLT(imageW);
+    imageX := FLT(Margin);
+    imageY := 24.0;
+
+    font := SDLTTF.OpenFont("examples/Ardelion.ttf", TextSize);
+    textX := FLT(Margin);
+    textY := imageY + imageDisplayH + 16.0;
+    lastColorTick := -1000000;
+    haveTextTexture := FALSE;
+
+    sound := SDLAudio.LoadWAV("examples/sample-20s.wav", audioSpec);
+    voice := SDLAudio.PlaySound(sound, TRUE, 0.7);
+
+    running := TRUE;
+    WHILE running DO
+      HandleEvents;
+      now := SDL.GetTicks();
+      IF now - lastColorTick >= 50 THEN
+        CurrentColor(now);
+        RebuildTextTexture(fg);
+        lastColorTick := now
+      END;
+
+      SDL.SetRenderDrawColor(renderer, 18, 20, 28, 255);
+      SDL.RenderClear(renderer);
+      SDL.RenderTextureFull(renderer, image, imageX, imageY,
+                            imageDisplayW, imageDisplayH);
+      IF haveTextTexture THEN
+        SDL.RenderTextureFull(renderer, textTexture, textX, textY,
+                              textTextureW, textTextureH)
+      END;
+      SDL.RenderPresent(renderer);
+      SDL.Delay(16)
+    END;
+
+    IF haveTextTexture THEN
+      SDL.Destroy(textTexture)
+    END;
+    SDLAudio.CloseStream(voice);
+    SDLAudio.CloseSound(sound);
+    SDL.Destroy(image);
+    SDLTTF.CloseFont(font);
+    SDL.Destroy(renderer);
+    SDL.Destroy(window);
+    SDLAudio.Quit;
+    SDLTTF.Quit;
+    SDL.Quit;
+    Out.String("bindings demo finished"); Out.Ln
+  END BindingsDemo.

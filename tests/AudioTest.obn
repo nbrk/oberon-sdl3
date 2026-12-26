@@ -1,0 +1,229 @@
+MODULE AudioTest;
+
+  IMPORT SDL, SDLAudio, SDL3Audio, Files, Out;
+
+  CONST
+    SampleRate = 44100;
+    Channels = 2;
+    BitsPerSample = 16;
+    Frames = 4410;                       (* 100 ms *)
+    DataSize = Frames * Channels * (BitsPerSample DIV 8);
+    HeaderSize = 44;
+    WavSize = HeaderSize + DataSize;
+
+  VAR
+    wav: ARRAY WavSize OF CHAR;
+    wavPos: INTEGER;
+    file: Files.File;
+    rider: Files.Rider;
+    spec, memSpec, soundSpec, streamSpec: SDLAudio.Spec;
+    sound, memSound, voice, push, lowStream: SDL.Object;
+    ok: BOOLEAN;
+    pos1, pos2, queued: INTEGER;
+
+  PROCEDURE PutByte(VAR buffer: ARRAY OF CHAR; VAR pos: INTEGER; value: INTEGER);
+  BEGIN
+    buffer[pos] := CHR(value MOD 256);
+    INC(pos)
+  END PutByte;
+
+  PROCEDURE PutLE32(VAR buffer: ARRAY OF CHAR; VAR pos: INTEGER; value: INTEGER);
+  BEGIN
+    PutByte(buffer, pos, value MOD 256);
+    PutByte(buffer, pos, (value DIV 256) MOD 256);
+    PutByte(buffer, pos, (value DIV 65536) MOD 256);
+    PutByte(buffer, pos, (value DIV 16777216) MOD 256)
+  END PutLE32;
+
+  PROCEDURE PutLE16(VAR buffer: ARRAY OF CHAR; VAR pos: INTEGER; value: INTEGER);
+  BEGIN
+    PutByte(buffer, pos, value MOD 256);
+    PutByte(buffer, pos, (value DIV 256) MOD 256)
+  END PutLE16;
+
+  PROCEDURE PutString(VAR buffer: ARRAY OF CHAR; VAR pos: INTEGER;
+                      s: ARRAY OF CHAR);
+    VAR i: INTEGER;
+  BEGIN
+    i := 0;
+    WHILE (i < LEN(s)) & (s[i] # 0X) DO
+      PutByte(buffer, pos, ORD(s[i]));
+      INC(i)
+    END
+  END PutString;
+
+  PROCEDURE BuildWav;
+    VAR i: INTEGER;
+  BEGIN
+    wavPos := 0;
+    PutString(wav, wavPos, "RIFF");
+    PutLE32(wav, wavPos, WavSize - 8);
+    PutString(wav, wavPos, "WAVE");
+    PutString(wav, wavPos, "fmt ");
+    PutLE32(wav, wavPos, 16);
+    PutLE16(wav, wavPos, 1);                    (* PCM *)
+    PutLE16(wav, wavPos, Channels);
+    PutLE32(wav, wavPos, SampleRate);
+    PutLE32(wav, wavPos, SampleRate * Channels * (BitsPerSample DIV 8));
+    PutLE16(wav, wavPos, Channels * (BitsPerSample DIV 8));
+    PutLE16(wav, wavPos, BitsPerSample);
+    PutString(wav, wavPos, "data");
+    PutLE32(wav, wavPos, DataSize);
+    i := 0;
+    WHILE i < DataSize DO
+      (* simple quiet square wave *)
+      IF (i DIV (Channels * 2)) MOD 2 = 0 THEN
+        PutByte(wav, wavPos, 0)
+      ELSE
+        PutByte(wav, wavPos, 32)
+      END;
+      INC(i)
+    END
+  END BuildWav;
+
+  PROCEDURE WriteWavFile;
+    VAR i: INTEGER;
+  BEGIN
+    file := Files.New("/tmp/sdl3-audio-test.wav");
+    ASSERT(file # NIL);
+    Files.Set(rider, file, 0);
+    i := 0;
+    WHILE i < WavSize DO
+      Files.Write(rider, ORD(wav[i]));
+      INC(i)
+    END;
+    Files.Register(file);
+    Files.Close(file)
+  END WriteWavFile;
+
+  PROCEDURE LowLevelChecks;
+    VAR lowSpec: SDL3Audio.Spec; bad: SDL.Object;
+  BEGIN
+    ASSERT(SDL3Audio.LoadWAV("/tmp/definitely-missing.wav", lowSpec, ok) = NIL);
+    ASSERT(~ok);
+    bad := SDL3Audio.LoadWAVFromMemory(wav, 4, lowSpec, ok);
+    ASSERT((bad = NIL) & (~ok));
+    lowStream := SDL3Audio.OpenStream(streamSpec, ok);
+    ASSERT(ok & (lowStream # NIL));
+    SDL3Audio.CloseStream(lowStream);
+    SDL3Audio.CloseStream(lowStream);             (* idempotent *)
+    lowStream := NIL;
+    SDL3Audio.CloseStream(lowStream)              (* NIL-safe *)
+  END LowLevelChecks;
+
+  BEGIN
+    BuildWav;
+    WriteWavFile;
+
+    SDL.Init(SDL.InitAudio);
+    SDLAudio.Init;
+
+    SDLAudio.GetDeviceFormat(spec);
+    ASSERT((spec.format # SDLAudio.FormatUnknown) & (spec.channels > 0) &
+           (spec.freq > 0));
+
+    (* file load *)
+    sound := SDLAudio.LoadWAV("/tmp/sdl3-audio-test.wav", soundSpec);
+    ASSERT((soundSpec.format = SDLAudio.FormatS16) &
+           (soundSpec.channels = Channels) & (soundSpec.freq = SampleRate));
+    ASSERT(SDLAudio.SoundDurationMs(sound) = 100);
+    SDLAudio.SoundFormat(sound, soundSpec);
+    ASSERT((soundSpec.channels = Channels) & (soundSpec.freq = SampleRate));
+
+    (* memory load *)
+    memSound := SDLAudio.LoadWAVFromMemory(wav, WavSize, memSpec);
+    ASSERT((memSpec.format = SDLAudio.FormatS16) &
+           (memSpec.channels = Channels) & (memSpec.freq = SampleRate));
+    ASSERT(SDLAudio.SoundDurationMs(memSound) = 100);
+
+    (* one-shot playback runs to completion *)
+    voice := SDLAudio.PlaySound(sound, FALSE, 0.5);
+    ASSERT(SDLAudio.StreamPlaying(voice));
+    ASSERT(SDLAudio.StreamDurationMs(voice) = 100);
+    ASSERT(SDLAudio.GetStreamGain(voice) = 0.5);
+    SDL.Delay(300);
+    ASSERT(~SDLAudio.StreamPlaying(voice));
+    ASSERT(SDLAudio.StreamPaused(voice));
+    ASSERT(SDLAudio.StreamPositionMs(voice) = 100);
+    SDLAudio.CloseStream(voice);
+
+    (* looping playback stays active past clip length *)
+    voice := SDLAudio.PlaySound(sound, TRUE, 1.0);
+    ASSERT(SDLAudio.StreamPlaying(voice));
+    SDL.Delay(250);
+    ASSERT(SDLAudio.StreamPlaying(voice));
+    pos1 := SDLAudio.StreamPositionMs(voice);
+    ASSERT((pos1 >= 0) & (pos1 < 100));
+
+    (* pause freezes position, resume continues *)
+    SDLAudio.PauseStream(voice);
+    ASSERT(SDLAudio.StreamPaused(voice));
+    pos1 := SDLAudio.StreamPositionMs(voice);
+    SDL.Delay(150);
+    pos2 := SDLAudio.StreamPositionMs(voice);
+    ASSERT(pos1 = pos2);
+    SDLAudio.ResumeStream(voice);
+    ASSERT(~SDLAudio.StreamPaused(voice));
+    SDL.Delay(150);
+    ASSERT(SDLAudio.StreamPlaying(voice));
+
+    (* gain and frequency ratio *)
+    SDLAudio.SetStreamGain(voice, 0.25);
+    ASSERT(SDLAudio.GetStreamGain(voice) = 0.25);
+    SDLAudio.SetStreamFrequencyRatio(voice, 2.0);
+    ASSERT(SDLAudio.GetStreamFrequencyRatio(voice) = 2.0);
+    SDLAudio.SetStreamFrequencyRatio(voice, 1.0);
+
+    (* restart and stop *)
+    SDLAudio.RestartStream(voice);
+    ASSERT(SDLAudio.StreamPlaying(voice));
+    SDLAudio.StopStream(voice);
+    ASSERT(~SDLAudio.StreamPlaying(voice));
+    ASSERT(SDLAudio.StreamPositionMs(voice) = 0);
+    SDLAudio.CloseStream(voice);
+
+    (* push stream: format, data, queue, position, clear *)
+    streamSpec.format := SDLAudio.FormatS16;
+    streamSpec.channels := 1;
+    streamSpec.freq := 22050;
+    push := SDLAudio.OpenStream(streamSpec);
+    SDLAudio.GetStreamFormat(push, spec);
+    ASSERT((spec.format = SDLAudio.FormatS16) & (spec.channels = 1) &
+           (spec.freq = 22050));
+    SDLAudio.PutStreamData(push, wav, 4410);
+    queued := SDLAudio.StreamQueuedBytes(push);
+    ASSERT(queued > 0);
+    ASSERT(SDLAudio.StreamPlaying(push));
+    SDL.Delay(120);
+    pos1 := SDLAudio.StreamPositionMs(push);
+    ASSERT(pos1 > 0);
+    SDLAudio.ClearStream(push);
+    ASSERT(SDLAudio.StreamQueuedBytes(push) = 0);
+    ASSERT(SDLAudio.StreamPositionMs(push) = 0);
+
+    (* push stream with changed format *)
+    streamSpec.format := SDLAudio.FormatS16;
+    streamSpec.channels := 2;
+    streamSpec.freq := 48000;
+    SDLAudio.SetStreamFormat(push, streamSpec);
+    SDLAudio.GetStreamFormat(push, spec);
+    ASSERT((spec.channels = 2) & (spec.freq = 48000));
+    SDLAudio.PutStreamData(push, wav, 4000);
+    ASSERT(SDLAudio.StreamQueuedBytes(push) > 0);
+    ASSERT(SDLAudio.StreamPlaying(push));
+    SDLAudio.FlushStream(push);
+    SDLAudio.PauseStream(push);
+    ASSERT(SDLAudio.StreamPaused(push));
+    SDLAudio.ResumeStream(push);
+    ASSERT(~SDLAudio.StreamPaused(push));
+    SDLAudio.CloseStream(push);
+
+    LowLevelChecks;
+
+    SDLAudio.CloseSound(sound);
+    SDLAudio.CloseSound(sound);                   (* idempotent *)
+    SDLAudio.CloseSound(memSound);
+    SDLAudio.Quit;
+    SDL.Quit;
+    Out.String("audio ok"); Out.Ln
+  END AudioTest.

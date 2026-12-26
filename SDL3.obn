@@ -145,6 +145,8 @@ MODULE SDL3;
     ObjectSurface* = 4;
     ObjectFont* = 5;
     ObjectGLContext* = 6;
+    ObjectAudioSound* = 7;
+    ObjectAudioStream* = 8;
 
     GLAttrRedSize* = 0;
     GLAttrGreenSize* = 1;
